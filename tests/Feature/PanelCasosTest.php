@@ -6,6 +6,7 @@ use App\Api\TokenPanel;
 use App\Enums\EstadoCaso;
 use App\Enums\TipoUsuario;
 use App\Filament\Pages\NuevoReporte;
+use App\Filament\Resources\Casos\CasoResource;
 use App\Filament\Resources\Casos\Pages\ListCasos;
 use App\Filament\Resources\Casos\Pages\ViewCaso;
 use App\Filament\Resources\Revisiones\Pages\ListRevisiones;
@@ -107,6 +108,25 @@ class PanelCasosTest extends TestCase
         $this->actingAs($this->supervisorVialidad());
 
         $this->get(route('filament.admin.pages.nuevo-reporte'))->assertForbidden();
+    }
+
+    public function test_el_detalle_del_caso_muestra_su_ubicacion_en_el_mapa(): void
+    {
+        Reporte::forceCreate([
+            'caso_id' => $this->casoVialidad->id, 'distrito_id' => 1, 'codigo' => 'FX-2026-000101', 'clave_hash' => 'x',
+            'descripcion' => 'Bache profundo', 'tipo_incidencia' => 'bache', 'canal_origen' => 'app_movil',
+            'ubicacion' => 'POINT(-63.1821 -17.7834)', 'direccion' => 'Av. Cañoto y calle Junín', 'clave_idempotencia' => 'clave-mapa-1',
+        ]);
+        $this->actingAs($this->supervisorVialidad());
+
+        $this->assertSame([[
+            'lat' => -17.7834, 'lng' => -63.1821, 'codigo' => 'FX-2026-000101', 'apoyo' => false, 'direccion' => 'Av. Cañoto y calle Junín',
+        ]], CasoResource::puntosDelCaso($this->casoVialidad));
+
+        Livewire::test(ViewCaso::class, ['record' => $this->casoVialidad->getRouteKey()])
+            ->assertSee('Ubicación')
+            ->assertSee('Av. Cañoto y calle Junín')
+            ->assertSee('mlat=-17.7834&amp;mlon=-63.1821', false);
     }
 
     public function test_pasar_a_revision_se_hace_por_la_api_con_el_token_del_funcionario(): void
