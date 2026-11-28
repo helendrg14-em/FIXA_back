@@ -9,6 +9,7 @@ use App\Enums\TipoUsuario;
 use App\Filament\Resources\Casos\Pages\ListCasos;
 use App\Filament\Resources\Casos\Pages\ViewCaso;
 use App\Models\Caso;
+use App\Models\Reporte;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
@@ -181,6 +182,11 @@ class CasoResource extends Resource
                 ]),
             Grid::make(['default' => 1, 'lg' => 3])->schema([
                 Grid::make(1)->columnSpan(['default' => 1, 'lg' => 2])->schema([
+                    // R08: el supervisor revisa el lugar en el mapa antes de aprobar, rechazar o derivar.
+                    Section::make('Ubicación')->compact()->icon(Heroicon::OutlinedMapPin)
+                        ->extraAttributes(['class' => 'fx-caso-seccion'])
+                        ->schema([ViewEntry::make('ubicacion')->hiddenLabel()->view('panel.caso.mapa')
+                            ->state(fn (Caso $record): array => self::puntosDelCaso($record))]),
                     Section::make('Trabajo de la cuadrilla')->compact()->icon(Heroicon::OutlinedWrenchScrewdriver)
                         ->extraAttributes(['class' => 'fx-caso-seccion'])
                         ->hidden(fn (Caso $record): bool => ! $record->intervenciones()->exists())
@@ -195,6 +201,31 @@ class CasoResource extends Resource
                     ->schema([ViewEntry::make('eventos')->hiddenLabel()->view('panel.caso.historial')]),
             ]),
         ]);
+    }
+
+    /**
+     * Ubicación de cada reporte del caso para el mapa: el reporte que lo abrió y los apoyos de
+     * otros vecinos. Solo coordenadas, código y dirección: sin datos de contacto (RN-07).
+     *
+     * @return list<array{lat: float, lng: float, codigo: string, apoyo: bool, direccion: ?string}>
+     */
+    public static function puntosDelCaso(Caso $caso): array
+    {
+        return Reporte::query()
+            ->where('caso_id', $caso->id)
+            ->orderBy('id')
+            ->selectRaw('codigo, es_apoyo, direccion, ST_Y(ubicacion) AS lat, ST_X(ubicacion) AS lng')
+            ->get()
+            ->filter(fn (Reporte $r): bool => $r->lat !== null && $r->lng !== null)
+            ->map(fn (Reporte $r): array => [
+                'lat' => (float) $r->lat,
+                'lng' => (float) $r->lng,
+                'codigo' => $r->codigo,
+                'apoyo' => (bool) $r->es_apoyo,
+                'direccion' => $r->direccion,
+            ])
+            ->values()
+            ->all();
     }
 
     public static function colorEstado(EstadoCaso $estado): string
