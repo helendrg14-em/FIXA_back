@@ -10,9 +10,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Caso extends Model
 {
+    // Lo eliminado por el administrador no se muestra; lo marca la API, el panel solo lo oculta.
+    use SoftDeletes;
+
+    public const DELETED_AT = 'eliminado_en';
+
     protected $table = 'casos';
 
     public $timestamps = false;
@@ -68,7 +74,7 @@ class Caso extends Model
             ->ofMany(['id' => 'max'], fn (Builder $query): Builder => $query->where('vigente', true));
     }
 
-    /** Intervención del técnico que espera la aprobación del supervisor o del administrador. */
+    /** Intervención del técnico que espera la aprobación del supervisor. */
     public function intervencionPendiente(): ?Intervencion
     {
         return $this->intervenciones()->where('estado_validacion', 'pendiente')->latest('fecha')->first();

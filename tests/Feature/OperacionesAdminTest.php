@@ -150,6 +150,7 @@ class OperacionesAdminTest extends TestCase
         Http::fake([self::API.'/*' => Http::response(null, 204)]);
         $this->actingAs($this->usuario());
         $asignado = $this->caso(EstadoCaso::Asignada);
+        $asignado->forceFill(['prioridad' => 'alta'])->save();
         $programado = $this->caso(EstadoCaso::Programada);
         $recibido = $this->caso(EstadoCaso::Recibida);
         $cuadrilla = Cuadrilla::create(['unidad_id' => $this->unidad->id, 'nombre' => 'Cuadrilla Norte', 'turno' => 'Mañana']);
@@ -170,7 +171,7 @@ class OperacionesAdminTest extends TestCase
             && $request['cuadrillaId'] === $cuadrilla->id && $request['fecha'] === $fecha->toDateString());
     }
 
-    public function test_el_admin_ve_evidencia_y_puede_aprobar_o_devolver_al_tecnico(): void
+    public function test_el_admin_ve_la_evidencia_y_solo_el_supervisor_la_valida(): void
     {
         Http::fake([self::API.'/*' => Http::response(null, 204)]);
         $this->actingAs($this->usuario());
@@ -189,6 +190,11 @@ class OperacionesAdminTest extends TestCase
             ->assertSee('Acta técnica')
             ->assertSee('Reparación subterránea')
             ->assertSee('https://fotos.fixa.test/acta.jpg')
+            ->assertActionHidden('aprobar')
+            ->assertActionHidden('rechazarEvidencia');
+
+        $this->actingAs($this->usuario(TipoUsuario::Supervisor, ['unidad_id' => $this->unidad->id]));
+        Livewire::test(ViewCaso::class, ['record' => $caso->getRouteKey()])
             ->callAction('rechazarEvidencia', data: ['observacion' => 'Completar registro'])
             ->assertNotified('El trabajo volvió a la cuadrilla.')
             ->callAction('aprobar')
@@ -198,6 +204,39 @@ class OperacionesAdminTest extends TestCase
         Http::assertSent(fn (Request $request): bool => $request->url() === $url
             && $request['aprobar'] === false && $request['observacion'] === 'Completar registro');
         Http::assertSent(fn (Request $request): bool => $request->url() === $url && $request['aprobar'] === true);
+    }
+
+    public function test_el_admin_elimina_un_reporte_por_la_api_con_su_motivo(): void
+    {
+        Http::fake([self::API.'/*' => Http::response(null, 204)]);
+        $this->actingAs($this->usuario());
+        $reporte = $this->reporte($this->caso(EstadoCaso::Recibida), 'FX-2026-000301', CanalOrigen::AppMovil);
+
+        Livewire::test(GestionarReportes::class)
+            ->callTableAction('eliminar', $reporte, data: ['motivo' => ''])
+            ->assertHasTableActionErrors(['motivo' => 'required']);
+
+        Livewire::test(GestionarReportes::class)
+            ->callTableAction('eliminar', $reporte, data: ['motivo' => 'No es un problema de la ciudad'])
+            ->assertNotified('Reporte eliminado.');
+
+        Http::assertSentCount(1);
+        Http::assertSent(fn (Request $request): bool => $request->method() === 'DELETE'
+            && $request->url() === self::API."/api/v1/panel/reportes/{$reporte->id}?motivo=No%20es%20un%20problema%20de%20la%20ciudad");
+    }
+
+    public function test_lo_eliminado_no_aparece_en_el_panel(): void
+    {
+        $this->actingAs($this->usuario());
+        $caso = $this->caso(EstadoCaso::Recibida);
+        $reporte = $this->reporte($caso, 'FX-2026-000302', CanalOrigen::AppMovil);
+        $reporte->delete();
+        $caso->delete();
+
+        Livewire::test(GestionarReportes::class)->assertCanNotSeeTableRecords([$reporte]);
+        Livewire::test(ConsultarSeguimiento::class)->assertCanNotSeeTableRecords([$caso]);
+        $this->get(CasoResource::getUrl('view', ['record' => $caso]))->assertNotFound();
+        $this->assertDatabaseHas('reportes', ['id' => $reporte->id]);
     }
 
     private function caso(EstadoCaso $estado): Caso
