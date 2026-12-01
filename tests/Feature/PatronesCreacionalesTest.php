@@ -18,6 +18,7 @@ use App\Models\Reporte;
 use App\Models\UnidadResponsable;
 use App\Reportes\ReporteBuilder;
 use Error;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -163,7 +164,7 @@ class PatronesCreacionalesTest extends TestCase
         try {
             $this->builder()->registrar();
             $this->fail('Debía fallar');
-        } catch (\Illuminate\Database\QueryException) {
+        } catch (QueryException) {
             DB::statement('DROP TRIGGER falla');
         }
 

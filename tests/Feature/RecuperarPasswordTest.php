@@ -151,4 +151,23 @@ class RecuperarPasswordTest extends TestCase
             }
         }
     }
+
+    public function test_los_correos_llevan_el_logo_de_fixa_en_claro_y_oscuro(): void
+    {
+        config(['app.url' => 'https://fixa.test', 'app.locale' => 'es']);
+        $this->app->setLocale('es');
+
+        foreach ([new RecuperarPassword('token'), new RegistrarPassword('token')] as $correo) {
+            $html = (string) $correo->toMail($this->tecnico)->render();
+
+            foreach (['claro', 'oscuro'] as $modo) {
+                $this->assertStringContainsString("https://fixa.test/images/correo-logo-{$modo}.png", $html);
+                $this->assertFileExists(public_path("images/correo-logo-{$modo}.png"));
+            }
+            $this->assertStringContainsString('@media (prefers-color-scheme: dark)', $html);
+            $this->assertStringContainsString('Todos los derechos reservados.', $html);
+            $this->assertStringNotContainsString('laravel.com', $html);
+            $this->assertStringNotContainsString('having trouble', $html);
+        }
+    }
 }

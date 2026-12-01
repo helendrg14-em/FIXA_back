@@ -7,6 +7,7 @@ use App\Api\ErrorApi;
 use App\Auth\ServicioAutenticacion;
 use App\Enums\EstadoCaso;
 use App\Enums\Prioridad;
+use App\Enums\TipoUsuario;
 use App\Models\Caso;
 use App\Models\Categoria;
 use App\Models\Cuadrilla;
@@ -24,7 +25,8 @@ use Filament\Support\Icons\Heroicon;
  * valida la transición (RN-03), guarda el historial y avisa al vecino. Los botones solo se
  * muestran en los estados donde la API acepta la acción; si igual falla, se muestra su mensaje.
  *
- * Las ve el supervisor (casos de su unidad) y el administrador (todos).
+ * Las ve el supervisor (casos de su unidad) y el administrador (todos), menos validar y cerrar:
+ * eso es solo del supervisor (RN-04, RNF03).
  */
 final class AccionesCaso
 {
@@ -76,7 +78,7 @@ final class AccionesCaso
     {
         return Action::make('programar')->icon(Heroicon::OutlinedCalendarDays)
             ->label(fn (Caso $record): string => $record->estado === EstadoCaso::Programada ? 'Reprogramar' : 'Programar trabajo')
-            ->visible(fn (Caso $record): bool => in_array($record->estado, [EstadoCaso::Asignada, EstadoCaso::Programada], true))
+            ->visible(fn (Caso $record): bool => $record->prioridad !== null && in_array($record->estado, [EstadoCaso::Asignada, EstadoCaso::Programada], true))
             ->schema(fn (Caso $record): array => [
                 Select::make('cuadrilla_id')->label('Cuadrilla')->required()->native(false)
                     ->options(Cuadrilla::query()->where('unidad_id', $record->unidad_id)->orderBy('nombre')->pluck('nombre', 'id')),
@@ -92,12 +94,10 @@ final class AccionesCaso
     public static function aprobar(): Action
     {
         return Action::make('aprobar')->label('Aprobar y cerrar')->icon(Heroicon::OutlinedCheckBadge)->color('success')
-            ->visible(fn (Caso $record): bool => $record->estado === EstadoCaso::PendienteValidacion)
+            ->visible(fn (Caso $record): bool => self::puedeValidar($record))
             ->requiresConfirmation()
             ->modalHeading('Aprobar el trabajo y cerrar el caso')
-            ->modalDescription(fn (): string => ServicioAutenticacion::getInstance()->esAdministrador()
-                ? 'Revisa la evidencia del trabajo antes de cerrar. El vecino podrá confirmar la solución o pedir revisión durante 15 días.'
-                : 'Revisa antes la foto del después. El vecino podrá confirmar la solución o pedir revisión durante 15 días.')
+            ->modalDescription('Revisa antes la foto del después. El vecino podrá confirmar la solución o pedir revisión durante 15 días.')
             ->schema([Textarea::make('observacion')->label('Observación (opcional)')->maxLength(1000)])
             ->action(fn (Caso $record, array $data) => self::ejecutar(
                 fn (ClienteFixaApi $api) => $api->validarIntervencion(self::intervencion($record), true, $data['observacion'] ?? null),
@@ -107,7 +107,7 @@ final class AccionesCaso
     public static function rechazarEvidencia(): Action
     {
         return Action::make('rechazarEvidencia')->label('Rechazar el trabajo')->icon(Heroicon::OutlinedArrowUturnLeft)->color('warning')
-            ->visible(fn (Caso $record): bool => $record->estado === EstadoCaso::PendienteValidacion)
+            ->visible(fn (Caso $record): bool => self::puedeValidar($record))
             ->modalDescription('El caso vuelve a «En atención» para que la cuadrilla lo corrija.')
             ->schema([Textarea::make('observacion')->label('Qué debe corregir el técnico')->required()->maxLength(1000)])
             ->action(fn (Caso $record, array $data) => self::ejecutar(
@@ -189,6 +189,12 @@ final class AccionesCaso
         }
 
         Notification::make()->title($exito)->success()->send();
+    }
+
+    private static function puedeValidar(Caso $caso): bool
+    {
+        return $caso->estado === EstadoCaso::PendienteValidacion
+            && ServicioAutenticacion::getInstance()->usuario()?->rol === TipoUsuario::Supervisor;
     }
 
     private static function intervencion(Caso $caso): int

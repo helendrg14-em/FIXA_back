@@ -2,13 +2,16 @@
 
 namespace App\Filament\Pages;
 
+use App\Api\ClienteFixaApi;
 use App\Auth\ServicioAutenticacion;
 use App\Enums\CanalOrigen;
 use App\Enums\EstadoCaso;
+use App\Filament\Resources\Casos\AccionesCaso;
 use App\Filament\Resources\Casos\CasoResource;
 use App\Models\Reporte;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Textarea;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedTable;
 use Filament\Schemas\Schema;
@@ -38,7 +41,7 @@ class GestionarReportes extends Page implements HasTable
 
     public function getSubheading(): ?string
     {
-        return 'Registra reportes por teléfono o en ventanilla y consulta cada reporte en su caso.';
+        return 'Registra reportes por teléfono o en ventanilla, consulta cada uno en su caso y elimina los falsos.';
     }
 
     public static function getNavigationItemActiveRoutePattern(): string|array
@@ -83,6 +86,16 @@ class GestionarReportes extends Page implements HasTable
             ->recordActions([
                 Action::make('verReporte')->label('Ver en el caso')->icon(Heroicon::OutlinedEye)
                     ->url(fn (Reporte $record): string => CasoResource::getUrl('view-reportes', ['record' => $record->caso_id]).'#reporte-'.$record->id),
+                Action::make('eliminar')->label('Eliminar')->icon(Heroicon::OutlinedTrash)->color('danger')
+                    ->requiresConfirmation()
+                    ->modalHeading(fn (Reporte $record): string => "Eliminar el reporte {$record->codigo}")
+                    ->modalDescription('Úsalo solo con reportes falsos o inapropiados. Se borra su foto y deja de verse en el panel, el mapa y la app. No se puede deshacer; el motivo queda en el historial.')
+                    ->modalSubmitActionLabel('Eliminar reporte')
+                    ->schema([Textarea::make('motivo')->required()->minLength(5)->maxLength(500)
+                        ->placeholder('Ej.: la foto no muestra un problema de la ciudad.')])
+                    ->action(fn (Reporte $record, array $data) => AccionesCaso::ejecutar(
+                        fn (ClienteFixaApi $api) => $api->eliminarReporte($record->id, trim($data['motivo'])),
+                        'Reporte eliminado.')),
             ])
             ->emptyStateHeading('No se encontraron reportes');
     }

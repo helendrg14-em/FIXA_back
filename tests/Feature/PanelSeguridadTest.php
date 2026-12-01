@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Notifications\RegistrarPassword;
 use Filament\Facades\Filament;
 use Filament\Panel;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Tests\Concerns\EsquemaDePrueba;
@@ -170,5 +171,28 @@ class PanelSeguridadTest extends TestCase
 
         Categoria::create(['codigo' => 'residuos', 'unidad_id' => $unidad->id, 'nombre' => 'C', 'descripcion' => 'D', 'radio_cercania_m' => 100]);
         $this->assertFalse($admin->can('create', Categoria::class));
+    }
+
+    public function test_la_sesion_vence_a_los_15_minutos_de_inactividad(): void
+    {
+        $usuario = $this->usuario();
+        $sesion = $this->app['session']->driver();
+        $sesion->start();
+        $sesion->put(Auth::guard()->getName(), $usuario->id);
+        $sesion->save();
+        $cookie = [$sesion->getName() => $sesion->getId()];
+        // Cada petición lee la sesión guardada, como en un navegador, y no la cuenta que quedó en memoria.
+        $abrir = function () use ($cookie) {
+            Auth::forgetGuards();
+            $this->app['session']->driver()->flush();
+
+            return $this->withCookies($cookie)->get(Filament::getPanel('admin')->getUrl());
+        };
+
+        $abrir()->assertOk();
+        $this->travel(14)->minutes();
+        $abrir()->assertOk();
+        $this->travel(16)->minutes();
+        $abrir()->assertRedirect(Filament::getPanel('admin')->getLoginUrl());
     }
 }

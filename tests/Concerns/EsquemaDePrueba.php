@@ -72,6 +72,7 @@ trait EsquemaDePrueba
             $t->timestamp('fecha_creacion')->useCurrent();
             $t->timestamp('fecha_objetivo')->nullable();
             $t->timestamp('fecha_cierre')->nullable();
+            $t->timestamp('eliminado_en')->nullable();
         });
         Schema::create('reportes', function (Blueprint $t) {
             $t->id();
@@ -96,6 +97,7 @@ trait EsquemaDePrueba
             $t->boolean('conformidad')->nullable();
             $t->timestamp('fecha_conformidad')->nullable();
             $t->timestamp('fecha_registro')->useCurrent();
+            $t->timestamp('eliminado_en')->nullable();
         });
         Schema::create('fotos_reporte', function (Blueprint $t) {
             $t->id();

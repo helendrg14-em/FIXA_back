@@ -1,0 +1,88 @@
+# FIXA — Respaldo diario de la base de datos (RNF10)
+# Exporta con pg_dump, comprueba que se puede restaurar y lo guarda cifrado 14 días.
+# El repositorio es público: cualquiera puede bajar los artefactos, por eso nunca se sube sin cifrar.
+# Secretos: RESPALDO_DB_URL (Session pooler de Supabase, puerto 5432) y RESPALDO_CLAVE.
+name: Respaldo
+
+on:
+  schedule:
+    - cron: '0 7 * * *' # 03:00 en Bolivia
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: respaldo
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgis:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_USER: fixa
+          POSTGRES_PASSWORD: fixa_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fixa"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      IMAGEN: postgis/postgis:17-3.5
+
+    steps:
+      - name: Revisar los secretos
+        env:
+          RESPALDO_DB_URL: ${{ secrets.RESPALDO_DB_URL }}
+          RESPALDO_CLAVE: ${{ secrets.RESPALDO_CLAVE }}
+        run: |
+          if [ -z "$RESPALDO_DB_URL" ] || [ ${#RESPALDO_CLAVE} -lt 20 ]; then
+            echo "::error::Faltan los secretos RESPALDO_DB_URL o RESPALDO_CLAVE (mínimo 20 caracteres)."
+            exit 1
+          fi
+
+      - name: Exportar con pg_dump
+        env:
+          RESPALDO_DB_URL: ${{ secrets.RESPALDO_DB_URL }}
+        run: |
+          docker run --rm -e RESPALDO_DB_URL "$IMAGEN" \
+            sh -c 'pg_dump "$RESPALDO_DB_URL" --schema=public --format=custom --no-owner --no-privileges' > fixa.dump
+          test -s fixa.dump
+
+      - name: Cifrar
+        env:
+          RESPALDO_CLAVE: ${{ secrets.RESPALDO_CLAVE }}
+        run: |
+          gpg --batch --pinentry-mode loopback --passphrase-fd 3 --symmetric --cipher-algo AES256 --output fixa.dump.gpg fixa.dump 3<<< "$RESPALDO_CLAVE"
+          rm fixa.dump
+
+      # Se restaura desde el archivo cifrado: así también se comprueba que se puede descifrar.
+      - name: Prueba de restauración
+        env:
+          RESPALDO_CLAVE: ${{ secrets.RESPALDO_CLAVE }}
+          LOCAL: postgresql://fixa:fixa_ci@localhost:5432
+        run: |
+          psql_en() { docker run --rm -i --network host "$IMAGEN" psql -v ON_ERROR_STOP=1 -qAt "$LOCAL/$1"; }
+          echo "CREATE DATABASE restauracion TEMPLATE template0" | psql_en postgres
+          echo "DROP SCHEMA public; CREATE SCHEMA extensions; CREATE EXTENSION postgis SCHEMA extensions" | psql_en restauracion
+          gpg --batch --pinentry-mode loopback --passphrase-fd 3 --decrypt fixa.dump.gpg 3<<< "$RESPALDO_CLAVE" \
+            | docker run --rm -i --network host "$IMAGEN" pg_restore --exit-on-error --no-owner --no-privileges -d "$LOCAL/restauracion"
+          casos=$(echo "SELECT count(*) FROM public.casos" | psql_en restauracion)
+          eventos=$(echo "SELECT count(*) FROM public.eventos_historial" | psql_en restauracion)
+          usuarios=$(echo "SELECT count(*) FROM public.usuarios" | psql_en restauracion)
+          echo "Restaurados: $casos casos, $eventos eventos y $usuarios usuarios."
+          [ "$usuarios" -gt 0 ] && [ "$eventos" -gt 0 ]
+
+      - name: Guardar el respaldo cifrado
+        uses: actions/upload-artifact@v4
+        with:
+          name: respaldo-fixa
+          path: fixa.dump.gpg
+          retention-days: 14
+          if-no-files-found: error

@@ -125,6 +125,12 @@ class ClienteFixaApi
         return ['codigo' => (string) $respuesta->json('codigo'), 'clave' => $respuesta->json('clave')];
     }
 
+    /** Solo administrador: quita un reporte falso o inapropiado y borra su foto. */
+    public function eliminarReporte(int $reporteId, string $motivo): void
+    {
+        $this->enviar(fn (PendingRequest $h) => $h->withQueryParameters(['motivo' => $motivo])->delete("reportes/{$reporteId}"));
+    }
+
     /**
      * Tipos de incidencia de una categoría (ruta pública de la API, no necesita token).
      *

@@ -22,11 +22,41 @@
             </x-filament::input.select>
         </x-filament::input.wrapper>
 
+        <x-filament::input.wrapper>
+            <x-filament::input.select wire:model.live="distrito" aria-label="Distrito">
+                <option value="">Todos los distritos</option>
+                @foreach ($distritos as $fila)
+                    <option value="{{ $fila->id }}">{{ $fila->nombre }}</option>
+                @endforeach
+            </x-filament::input.select>
+        </x-filament::input.wrapper>
+        <x-filament::input.wrapper prefix="Desde">
+            <x-filament::input type="date" wire:model.live="desde" aria-label="Recibidos desde" />
+        </x-filament::input.wrapper>
+        <x-filament::input.wrapper prefix="Hasta">
+            <x-filament::input type="date" wire:model.live="hasta" aria-label="Recibidos hasta" />
+        </x-filament::input.wrapper>
         <ul class="fx-mapa-leyenda">
             @foreach ($categorias as $cat)
                 <li><span style="background: {{ $colores[$cat->codigo?->value] ?? '#677a64' }}"></span>{{ $cat->nombre }}</li>
             @endforeach
         </ul>
+    </div>
+
+    <div class="fx-mapa-resumen">
+        <table>
+            <thead><tr><th scope="col">Categoría</th><th scope="col">Recibidos</th><th scope="col">Pendientes</th><th scope="col">Cerrados</th></tr></thead>
+            <tbody>
+                @foreach ($categorias as $cat)
+                    <tr>
+                        <th scope="row">{{ $cat->nombre }}</th>
+                        <td>{{ (int) ($resumen[$cat->id]->recibidos ?? 0) }}</td>
+                        <td>{{ (int) ($resumen[$cat->id]->pendientes ?? 0) }}</td>
+                        <td>{{ (int) ($resumen[$cat->id]->cerrados ?? 0) }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
     </div>
 
     <div

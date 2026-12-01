@@ -84,6 +84,22 @@ class MapaTest extends TestCase
             ->assertDispatched('mapa-puntos');
     }
 
+    public function test_filtra_por_distrito_y_periodo_y_los_totales_coinciden_con_los_pines(): void
+    {
+        $this->actingAs($this->usuario());
+        Reporte::query()->where('caso_id', $this->luz->id)->update(['distrito_id' => 2]);
+        $this->luz->forceFill(['fecha_creacion' => now()->subDays(40)])->save();
+
+        $mapa = fn (array $filtros) => collect($filtros)->reduce(fn ($pagina, $valor, $campo) => $pagina->set($campo, $valor), Livewire::test(Mapa::class)->set('estado', 'todos'));
+        $this->assertSame([$this->luz->id], array_column($mapa(['distrito' => '2'])->instance()->puntos(), 'id'));
+
+        $reciente = $mapa(['desde' => now()->subDays(5)->toDateString(), 'hasta' => now()->toDateString()]);
+        $this->assertEqualsCanonicalizing([$this->bache->id, $this->cerrado->id], array_column($reciente->instance()->puntos(), 'id'));
+        $resumen = $reciente->viewData('resumen')[$this->bache->categoria_id];
+        $this->assertSame([2, 1, 1], [(int) $resumen->recibidos, (int) $resumen->pendientes, (int) $resumen->cerrados]);
+        $this->assertCount(3, $mapa(['desde' => 'no-es-fecha'])->instance()->puntos());
+    }
+
     public function test_el_supervisor_solo_ve_los_casos_de_su_unidad(): void
     {
         $this->actingAs($this->usuario(TipoUsuario::Supervisor, ['unidad_id' => $this->vialidad->id]));

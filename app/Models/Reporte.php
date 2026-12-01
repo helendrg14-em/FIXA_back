@@ -6,9 +6,15 @@ use App\Enums\CanalOrigen;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Reporte extends Model
 {
+    // Lo eliminado por el administrador no se muestra; lo marca la API, el panel solo lo oculta.
+    use SoftDeletes;
+
+    public const DELETED_AT = 'eliminado_en';
+
     protected $table = 'reportes';
 
     public $timestamps = false;

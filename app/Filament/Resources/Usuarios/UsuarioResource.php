@@ -96,53 +96,53 @@ class UsuarioResource extends Resource
             ->recordActions([
                 EditAction::make(),
                 ActionGroup::make([
-                Action::make('reenviar')->label('Reenviar enlace')->icon(Heroicon::OutlinedEnvelope)
-                    ->visible(fn (User $record): bool => $record->activo && $record->debe_registrar_password)
-                    ->authorize(fn (User $record): bool => Gate::allows('update', $record))
-                    ->requiresConfirmation()
-                    ->modalDescription('El enlace anterior dejará de funcionar.')
-                    ->action(function (User $record): void {
-                        self::enviarEnlace($record);
-                    }),
-                Action::make('restablecer')->label('Restablecer contraseña')->icon(Heroicon::OutlinedKey)
-                    ->visible(fn (User $record): bool => $record->activo && ! $record->debe_registrar_password)
-                    ->authorize(fn (User $record): bool => Gate::allows('update', $record))
-                    ->requiresConfirmation()
-                    ->modalHeading('Restablecer contraseña')
-                    // El administrador nunca ve ni escribe la contraseña: solo dispara el enlace.
-                    ->modalDescription(fn (User $record): string => "Enviaremos a {$record->correo} un enlace para crear una contraseña nueva. Vence en 60 minutos; mientras tanto, la contraseña actual sigue funcionando.")
-                    ->modalSubmitActionLabel('Enviar enlace')
-                    ->action(function (User $record): void {
-                        try {
-                            $record->enviarEnlaceRecuperacion();
-                            Notification::make()->title('Enlace enviado')->body("Se envió a {$record->correo}.")->success()->send();
-                        } catch (Throwable $e) {
-                            report($e);
-                            Notification::make()->title('No se pudo enviar el correo')
-                                ->body('Revisa la configuración de correo y vuelve a intentarlo.')->warning()->persistent()->send();
-                        }
-                    }),
-                Action::make('desactivar')->label('Desactivar')->icon(Heroicon::OutlinedNoSymbol)->color('danger')
-                    ->visible(fn (User $record): bool => $record->activo)
-                    ->authorize(fn (User $record): bool => Gate::allows('desactivar', $record))
-                    ->requiresConfirmation()
-                    ->modalHeading('Desactivar la cuenta')
-                    ->modalDescription('La persona perderá el acceso de inmediato. Su historial se conserva.')
-                    ->modalSubmitActionLabel('Desactivar')
-                    ->action(function (User $record): void {
-                        $record->forceFill(['activo' => false])->save();
-                        Notification::make()->title('Cuenta desactivada')->success()->send();
-                    }),
-                Action::make('reactivar')->label('Reactivar')->icon(Heroicon::OutlinedArrowPath)
-                    ->visible(fn (User $record): bool => ! $record->activo)
-                    ->authorize(fn (User $record): bool => Gate::allows('update', $record))
-                    ->requiresConfirmation()
-                    ->modalHeading('Reactivar la cuenta')
-                    ->modalSubmitActionLabel('Reactivar')
-                    ->action(function (User $record): void {
-                        $record->forceFill(['activo' => true])->save();
-                        Notification::make()->title('Cuenta reactivada')->success()->send();
-                    }),
+                    Action::make('reenviar')->label('Reenviar enlace')->icon(Heroicon::OutlinedEnvelope)
+                        ->visible(fn (User $record): bool => $record->activo && $record->debe_registrar_password)
+                        ->authorize(fn (User $record): bool => Gate::allows('update', $record))
+                        ->requiresConfirmation()
+                        ->modalDescription('El enlace anterior dejará de funcionar.')
+                        ->action(function (User $record): void {
+                            self::enviarEnlace($record);
+                        }),
+                    Action::make('restablecer')->label('Restablecer contraseña')->icon(Heroicon::OutlinedKey)
+                        ->visible(fn (User $record): bool => $record->activo && ! $record->debe_registrar_password)
+                        ->authorize(fn (User $record): bool => Gate::allows('update', $record))
+                        ->requiresConfirmation()
+                        ->modalHeading('Restablecer contraseña')
+                        // El administrador nunca ve ni escribe la contraseña: solo dispara el enlace.
+                        ->modalDescription(fn (User $record): string => "Enviaremos a {$record->correo} un enlace para crear una contraseña nueva. Vence en 60 minutos; mientras tanto, la contraseña actual sigue funcionando.")
+                        ->modalSubmitActionLabel('Enviar enlace')
+                        ->action(function (User $record): void {
+                            try {
+                                $record->enviarEnlaceRecuperacion();
+                                Notification::make()->title('Enlace enviado')->body("Se envió a {$record->correo}.")->success()->send();
+                            } catch (Throwable $e) {
+                                report($e);
+                                Notification::make()->title('No se pudo enviar el correo')
+                                    ->body('Revisa la configuración de correo y vuelve a intentarlo.')->warning()->persistent()->send();
+                            }
+                        }),
+                    Action::make('desactivar')->label('Desactivar')->icon(Heroicon::OutlinedNoSymbol)->color('danger')
+                        ->visible(fn (User $record): bool => $record->activo)
+                        ->authorize(fn (User $record): bool => Gate::allows('desactivar', $record))
+                        ->requiresConfirmation()
+                        ->modalHeading('Desactivar la cuenta')
+                        ->modalDescription('La persona perderá el acceso de inmediato. Su historial se conserva.')
+                        ->modalSubmitActionLabel('Desactivar')
+                        ->action(function (User $record): void {
+                            $record->forceFill(['activo' => false])->save();
+                            Notification::make()->title('Cuenta desactivada')->success()->send();
+                        }),
+                    Action::make('reactivar')->label('Reactivar')->icon(Heroicon::OutlinedArrowPath)
+                        ->visible(fn (User $record): bool => ! $record->activo)
+                        ->authorize(fn (User $record): bool => Gate::allows('update', $record))
+                        ->requiresConfirmation()
+                        ->modalHeading('Reactivar la cuenta')
+                        ->modalSubmitActionLabel('Reactivar')
+                        ->action(function (User $record): void {
+                            $record->forceFill(['activo' => true])->save();
+                            Notification::make()->title('Cuenta reactivada')->success()->send();
+                        }),
                 ]),
             ]);
     }
