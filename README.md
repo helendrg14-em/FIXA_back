@@ -148,7 +148,7 @@ y la API vuelve a comprobar en cada pedido que la cuenta siga activa.
 
 | Pantalla del panel | Quién la ve | Qué hace por la API |
 |---|---|---|
-| Casos | Supervisor (su unidad) y administrador (todas) | Revisión, prioridad, programar, aprobar y cerrar, rechazar el trabajo, corregir categoría, duplicado, derivar, rechazar |
+| Casos | Supervisor (su unidad) y administrador (todas) | Revisión, prioridad, programar, corregir categoría, duplicado, derivar, rechazar. Aprobar y cerrar o rechazar el trabajo: solo el supervisor |
 | Nuevo reporte | Administrador | Registro por teléfono o en ventanilla, con foto o con el motivo de por qué no hay |
 | Revisiones | Supervisor (su unidad) y administrador (todas) | Reabrir el caso o explicar al vecino por qué no |
 
@@ -169,6 +169,15 @@ y la API vuelve a comprobar en cada pedido que la cuenta siga activa.
 
 El perfil **operador** (R07) existe en la base de datos pero todavía no puede entrar al panel.
 Para habilitarlo, edita `TipoUsuario::puedeEntrarAlPanel()`.
+
+## Respaldo diario (RNF10)
+
+`.github/workflows/respaldo.yml` exporta la base cada día a las 03:00, prueba que se puede restaurar
+y guarda el archivo cifrado 14 días. Es gratis porque el repositorio es público. Necesita dos secretos
+en GitHub (Settings → Secrets and variables → Actions):
+
+- `RESPALDO_DB_URL`: cadena «Session pooler» de Supabase (puerto 5432).
+- `RESPALDO_CLAVE`: frase de 20 caracteres o más. Guárdala aparte: sin ella el respaldo no se abre.
 
 ## Despliegue en Render
 
