@@ -74,27 +74,27 @@ class CategoriaResource extends Resource
             ->recordActions([
                 EditAction::make(),
                 ActionGroup::make([
-                Action::make('desactivar')->label('Desactivar')->icon(Heroicon::OutlinedNoSymbol)->color('danger')
-                    ->visible(fn (Categoria $record): bool => $record->activa)
-                    ->authorize(fn (Categoria $record): bool => Gate::allows('update', $record))
-                    ->requiresConfirmation()
-                    ->modalHeading('Desactivar la categoría')
-                    ->modalDescription('Los vecinos ya no podrán elegirla al reportar. Los casos existentes se conservan.')
-                    ->modalSubmitActionLabel('Desactivar')
-                    ->action(function (Categoria $record): void {
-                        $record->update(['activa' => false]);
-                        Notification::make()->title('Categoría desactivada')->success()->send();
-                    }),
-                Action::make('reactivar')->label('Reactivar')->icon(Heroicon::OutlinedArrowPath)
-                    ->visible(fn (Categoria $record): bool => ! $record->activa)
-                    ->authorize(fn (Categoria $record): bool => Gate::allows('update', $record))
-                    ->requiresConfirmation()
-                    ->modalHeading('Reactivar la categoría')
-                    ->modalSubmitActionLabel('Reactivar')
-                    ->action(function (Categoria $record): void {
-                        $record->update(['activa' => true]);
-                        Notification::make()->title('Categoría reactivada')->success()->send();
-                    }),
+                    Action::make('desactivar')->label('Desactivar')->icon(Heroicon::OutlinedNoSymbol)->color('danger')
+                        ->visible(fn (Categoria $record): bool => $record->activa)
+                        ->authorize(fn (Categoria $record): bool => Gate::allows('update', $record))
+                        ->requiresConfirmation()
+                        ->modalHeading('Desactivar la categoría')
+                        ->modalDescription('Los vecinos ya no podrán elegirla al reportar. Los casos existentes se conservan.')
+                        ->modalSubmitActionLabel('Desactivar')
+                        ->action(function (Categoria $record): void {
+                            $record->update(['activa' => false]);
+                            Notification::make()->title('Categoría desactivada')->success()->send();
+                        }),
+                    Action::make('reactivar')->label('Reactivar')->icon(Heroicon::OutlinedArrowPath)
+                        ->visible(fn (Categoria $record): bool => ! $record->activa)
+                        ->authorize(fn (Categoria $record): bool => Gate::allows('update', $record))
+                        ->requiresConfirmation()
+                        ->modalHeading('Reactivar la categoría')
+                        ->modalSubmitActionLabel('Reactivar')
+                        ->action(function (Categoria $record): void {
+                            $record->update(['activa' => true]);
+                            Notification::make()->title('Categoría reactivada')->success()->send();
+                        }),
                 ]),
             ]);
     }
