@@ -8,10 +8,14 @@ use App\Enums\TipoUsuario;
 use App\Filament\Resources\Casos\CasoResource;
 use App\Models\Caso;
 use App\Models\Categoria;
+use App\Models\Distrito;
 use App\Models\Reporte;
 use BackedEnum;
+use Carbon\CarbonImmutable;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 /**
  * Mapa de la ciudad con los casos reportados, como el que ve el vecino en la app, pero con el
@@ -37,6 +41,12 @@ class Mapa extends Page
 
     public ?string $categoria = null;
 
+    public ?string $distrito = null;
+
+    public ?string $desde = null;
+
+    public ?string $hasta = null;
+
     public static function canAccess(): bool
     {
         $usuario = ServicioAutenticacion::getInstance()->usuario();
@@ -56,6 +66,8 @@ class Mapa extends Page
         return [
             'puntos' => $this->puntos(),
             'categorias' => Categoria::query()->orderBy('id')->get(['id', 'codigo', 'nombre']),
+            'distritos' => Distrito::query()->orderBy('numero')->get(['id', 'nombre']),
+            'resumen' => $this->resumen(),
         ];
     }
 
@@ -65,12 +77,8 @@ class Mapa extends Page
         $delPrimerReporte = fn (string $expresion) => Reporte::query()->selectRaw($expresion)
             ->whereColumn('reportes.caso_id', 'casos.id')->orderBy('reportes.id')->limit(1);
 
-        return Caso::query()
-            ->visiblesPara(ServicioAutenticacion::getInstance()->usuario())
+        return $this->casos()
             ->with('categoria:id,codigo,nombre')
-            ->when($this->estado === 'abiertos', fn ($q) => $q->whereNotIn('estado', EstadoCaso::finales()))
-            ->when($this->estado === 'cerrados', fn ($q) => $q->whereIn('estado', EstadoCaso::finales()))
-            ->when(filled($this->categoria), fn ($q) => $q->where('categoria_id', $this->categoria))
             ->select(['id', 'categoria_id', 'estado', 'prioridad', 'vencido'])
             ->addSelect(['lat' => $delPrimerReporte('ST_Y(ubicacion)'), 'lng' => $delPrimerReporte('ST_X(ubicacion)')])
             ->orderByDesc('id')
@@ -91,5 +99,46 @@ class Mapa extends Page
             ])
             ->values()
             ->all();
+    }
+
+    /**
+     * Totales por categoría con los mismos filtros que los pines (R16).
+     *
+     * @return Collection<int, object{categoria_id: int, recibidos: int, pendientes: int, cerrados: int}>
+     */
+    private function resumen(): Collection
+    {
+        $finales = EstadoCaso::finales();
+
+        return $this->casos()->toBase()
+            ->select('categoria_id')
+            ->selectRaw('count(*) as recibidos')
+            ->selectRaw('sum(case when estado in ('.implode(',', array_fill(0, count($finales), '?')).') then 0 else 1 end) as pendientes', $finales)
+            ->selectRaw('sum(case when estado = ? then 1 else 0 end) as cerrados', [EstadoCaso::Cerrada->value])
+            ->groupBy('categoria_id')
+            ->get()
+            ->keyBy('categoria_id');
+    }
+
+    /** @return Builder<Caso> */
+    private function casos(): Builder
+    {
+        $desde = $this->fecha($this->desde);
+        $hasta = $this->fecha($this->hasta);
+
+        return Caso::query()
+            ->visiblesPara(ServicioAutenticacion::getInstance()->usuario())
+            ->when($this->estado === 'abiertos', fn (Builder $q) => $q->whereNotIn('estado', EstadoCaso::finales()))
+            ->when($this->estado === 'cerrados', fn (Builder $q) => $q->whereIn('estado', EstadoCaso::finales()))
+            ->when(filled($this->categoria), fn (Builder $q) => $q->where('categoria_id', (int) $this->categoria))
+            ->when(filled($this->distrito), fn (Builder $q) => $q->whereHas('reportes', fn (Builder $r) => $r->where('distrito_id', (int) $this->distrito)))
+            ->when($desde, fn (Builder $q) => $q->where('fecha_creacion', '>=', $desde))
+            ->when($hasta, fn (Builder $q) => $q->where('fecha_creacion', '<', $hasta->addDay()));
+    }
+
+    /** El campo llega del navegador: si no es una fecha, el filtro no se aplica. */
+    private function fecha(?string $valor): ?CarbonImmutable
+    {
+        return CarbonImmutable::hasFormat((string) $valor, 'Y-m-d') ? CarbonImmutable::parse($valor)->startOfDay() : null;
     }
 }

@@ -544,6 +544,10 @@ button.fx-cal-feriado:hover { background: var(--fx-bosque-2); box-shadow: inset 
 /* ---- Mapa de reportes (resources/views/panel/mapa-ciudad.blade.php) ---- */
 .fx-mapa-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
 .fx-mapa-filtros > .fi-input-wrp { min-width: 14rem; }
+.fx-mapa-resumen { overflow-x: auto; }
+.fx-mapa-resumen table { width: 100%; max-width: 40rem; border-collapse: collapse; font-size: .875rem; }
+.fx-mapa-resumen th, .fx-mapa-resumen td { padding: .5rem .75rem; border-bottom: 1px solid #dbe3d5; text-align: right; }
+.fx-mapa-resumen th:first-child { text-align: left; }
 .fx-mapa-leyenda { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: 0; padding: 0; list-style: none; font-size: .875rem; }
 .fx-mapa-leyenda li { display: flex; align-items: center; gap: .375rem; }
 .fx-mapa-leyenda span { width: .875rem; height: .875rem; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #b3c0ae; }
