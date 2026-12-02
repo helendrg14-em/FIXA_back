@@ -46,7 +46,9 @@ class MapaTest extends TestCase
 
     private function casoEn(Categoria $categoria, EstadoCaso $estado, float $lat, float $lng): Caso
     {
-        $caso = Caso::forceCreate(['categoria_id' => $categoria->id, 'unidad_id' => $categoria->unidad_id, 'estado' => $estado]);
+        // La fecha va en la hora de la app: SQLite pondría la hora UTC y, de 20:00 a 24:00 en
+        // Bolivia, el caso de hoy parecería de mañana y quedaría fuera del filtro por periodo.
+        $caso = Caso::forceCreate(['categoria_id' => $categoria->id, 'unidad_id' => $categoria->unidad_id, 'estado' => $estado, 'fecha_creacion' => now()]);
         Reporte::forceCreate([
             'caso_id' => $caso->id, 'distrito_id' => 1, 'codigo' => 'FX-'.$caso->id, 'clave_hash' => 'x',
             'descripcion' => 'Prueba', 'tipo_incidencia' => 'otro', 'canal_origen' => 'app_movil',
