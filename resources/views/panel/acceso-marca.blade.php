@@ -1,9 +1,13 @@
 {{-- Barra y columna de marca del login del panel (render hook SIMPLE_LAYOUT_START). --}}
 <header class="fx-login-cabecera">
     <a href="{{ route('portal') }}" class="fx-login-cabecera-logo">
-        <img src="{{ recurso('images/fixa-logo.webp') }}" alt="FIXA, ir al portal" width="144" height="40">
+        <img class="fx-logo-oscuro" src="{{ recurso('images/fixa-logo.webp') }}" alt="FIXA, ir al portal" width="144" height="40">
+        <img class="fx-logo-claro" src="{{ recurso('images/fixa-logo-claro.webp') }}" alt="FIXA, ir al portal" width="144" height="40">
     </a>
-    <a class="fx-login-portal" href="{{ route('portal') }}">Volver al portal</a>
+    <div class="fx-login-acciones">
+        @include('panel.tema')
+        <a class="fx-login-portal" href="{{ route('portal') }}">Volver al portal</a>
+    </div>
 </header>
 
 <aside class="fx-login-marca">
@@ -28,7 +32,8 @@
         La sesión se cierra sola tras 15 minutos sin actividad.
     </p>
 
-    <x-fixa.ciudad class="fx-login-ciudad" />
+    {{-- La catedral de Santa Cruz, la misma ilustración de la app, teñida de verde sobre la columna. --}}
+    <img class="fx-login-catedral" src="{{ recurso('images/catedral-santa-cruz.webp') }}" alt="" width="1125" height="750" loading="lazy" decoding="async">
 </aside>
 
 {{-- La API en Render gratis se duerme: se la despierta mientras el funcionario escribe su clave. --}}

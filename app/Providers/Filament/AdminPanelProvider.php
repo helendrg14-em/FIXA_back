@@ -30,8 +30,9 @@ class AdminPanelProvider extends PanelProvider
     {
         // Paginar solo cuando hay más registros que una página: con 2 feriados o 3 usuarios sobra.
         // Cuenta sobre la consulta ya filtrada, así la búsqueda también la quita si quedan pocos.
+        // Una sola cantidad por página: así no aparece el selector «por página» y queda solo la numeración.
         Table::configureUsing(fn (Table $table) => $table
-            ->paginationPageOptions([self::FILAS_POR_PAGINA, 25, 50])
+            ->paginationPageOptions([self::FILAS_POR_PAGINA])
             ->defaultPaginationPageOption(self::FILAS_POR_PAGINA)
             ->paginated(fn (Table $table): bool => ($table->getLivewire()->getFilteredTableQuery()?->count() ?? 0) > self::FILAS_POR_PAGINA));
     }
@@ -53,7 +54,8 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogo(fn (): HtmlString => new HtmlString(view('panel.logo')->render()))
             ->brandLogoHeight('2.25rem')
             ->favicon(recurso('images/fixa-marca.png'))
-            ->darkMode(false)
+            // Modo noche: sigue el modo del celular o la computadora, y cada funcionario puede cambiarlo en su menú.
+            ->darkMode(true)
             ->font('Atkinson Hyperlegible', url: recurso('css/fixa-fuentes.css'), provider: LocalFontProvider::class)
             ->renderHook(PanelsRenderHook::HEAD_START, fn (): string => view('partes.precarga-fuentes')->render())
             // Escalas armadas a partir del logo: 600 es el verde hoja, 950 el verde bosque del texto y warning el naranja de la hoja.
@@ -74,6 +76,8 @@ class AdminPanelProvider extends PanelProvider
                 '<link rel="stylesheet" href="'.e(recurso('js/leaflet/leaflet.css')).'" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=">'
                 .'<script src="'.e(recurso('js/leaflet/leaflet.js')).'" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="></script>'))
             // Columna de marca junto al formulario de acceso.
+            // Botón visible de modo claro / noche junto al menú del usuario (el de Filament queda escondido en el menú).
+            ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): string => view('panel.tema')->render())
             ->renderHook(PanelsRenderHook::SIMPLE_LAYOUT_START, fn (): string => view('panel.acceso-marca')->render(), scopes: Login::class)
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             // Pages/Inicio.php reemplaza al Dashboard por defecto; cada perfil ve su resumen en Widgets/{Admin,Supervisor,Tecnico}.

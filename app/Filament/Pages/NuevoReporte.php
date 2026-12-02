@@ -112,6 +112,10 @@ class NuevoReporte extends Page
                     ]),
                     TextInput::make('direccion')->label('Dirección')->hint('Opcional')->maxLength(200),
                     TextInput::make('referencia')->label('Referencia')->hint('Opcional')->maxLength(200)->placeholder('Ej.: frente al mercado'),
+                    // El botón cierra la columna del lugar: queda a la vista sin bajar hasta el final del reclamo.
+                    Actions::make([
+                        Action::make('registrar')->label('Registrar reporte')->submit('registrar')->keyBindings(['mod+s']),
+                    ])->fullWidth(),
                 ]),
         ]);
     }
@@ -136,12 +140,7 @@ class NuevoReporte extends Page
                 ]),
             Form::make([EmbeddedSchema::make('form')])
                 ->id('form')
-                ->livewireSubmitHandler('registrar')
-                ->footer([
-                    Actions::make([
-                        Action::make('registrar')->label('Registrar reporte')->submit('registrar')->keyBindings(['mod+s']),
-                    ]),
-                ]),
+                ->livewireSubmitHandler('registrar'),
         ]);
     }
 

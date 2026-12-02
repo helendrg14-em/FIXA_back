@@ -102,7 +102,8 @@ class Mapa extends Page
     }
 
     /**
-     * Totales por categoría con los mismos filtros que los pines (R16).
+     * Totales por categoría con los mismos filtros que los pines (R16), salvo la categoría: cada tarjeta
+     * muestra siempre su total, aunque el mapa esté mostrando solo una.
      *
      * @return Collection<int, object{categoria_id: int, recibidos: int, pendientes: int, cerrados: int}>
      */
@@ -110,7 +111,7 @@ class Mapa extends Page
     {
         $finales = EstadoCaso::finales();
 
-        return $this->casos()->toBase()
+        return $this->casos(conCategoria: false)->toBase()
             ->select('categoria_id')
             ->selectRaw('count(*) as recibidos')
             ->selectRaw('sum(case when estado in ('.implode(',', array_fill(0, count($finales), '?')).') then 0 else 1 end) as pendientes', $finales)
@@ -121,7 +122,7 @@ class Mapa extends Page
     }
 
     /** @return Builder<Caso> */
-    private function casos(): Builder
+    private function casos(bool $conCategoria = true): Builder
     {
         $desde = $this->fecha($this->desde);
         $hasta = $this->fecha($this->hasta);
@@ -130,7 +131,7 @@ class Mapa extends Page
             ->visiblesPara(ServicioAutenticacion::getInstance()->usuario())
             ->when($this->estado === 'abiertos', fn (Builder $q) => $q->whereNotIn('estado', EstadoCaso::finales()))
             ->when($this->estado === 'cerrados', fn (Builder $q) => $q->whereIn('estado', EstadoCaso::finales()))
-            ->when(filled($this->categoria), fn (Builder $q) => $q->where('categoria_id', (int) $this->categoria))
+            ->when($conCategoria && filled($this->categoria), fn (Builder $q) => $q->where('categoria_id', (int) $this->categoria))
             ->when(filled($this->distrito), fn (Builder $q) => $q->whereHas('reportes', fn (Builder $r) => $r->where('distrito_id', (int) $this->distrito)))
             ->when($desde, fn (Builder $q) => $q->where('fecha_creacion', '>=', $desde))
             ->when($hasta, fn (Builder $q) => $q->where('fecha_creacion', '<', $hasta->addDay()));

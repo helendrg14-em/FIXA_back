@@ -13,11 +13,13 @@
             </x-filament::input.select>
         </x-filament::input.wrapper>
 
-        <x-filament::input.wrapper>
+        {{-- La clave cambia con la categoría: si se elige desde una tarjeta, el selector se vuelve a
+             dibujar con la opción correcta en vez de quedarse con la anterior. --}}
+        <x-filament::input.wrapper wire:key="filtro-categoria-{{ $categoria ?: 'todas' }}">
             <x-filament::input.select wire:model.live="categoria" aria-label="Categoría">
-                <option value="">Todas las categorías</option>
+                <option value="" @selected(blank($categoria))>Todas las categorías</option>
                 @foreach ($categorias as $cat)
-                    <option value="{{ $cat->id }}">{{ $cat->nombre }}</option>
+                    <option value="{{ $cat->id }}" @selected((string) $categoria === (string) $cat->id)>{{ $cat->nombre }}</option>
                 @endforeach
             </x-filament::input.select>
         </x-filament::input.wrapper>
@@ -36,28 +38,25 @@
         <x-filament::input.wrapper prefix="Hasta">
             <x-filament::input type="date" wire:model.live="hasta" aria-label="Recibidos hasta" />
         </x-filament::input.wrapper>
-        <ul class="fx-mapa-leyenda">
-            @foreach ($categorias as $cat)
-                <li><span style="background: {{ $colores[$cat->codigo?->value] ?? '#677a64' }}"></span>{{ $cat->nombre }}</li>
-            @endforeach
-        </ul>
     </div>
 
-    <div class="fx-mapa-resumen">
-        <table>
-            <thead><tr><th scope="col">Categoría</th><th scope="col">Recibidos</th><th scope="col">Pendientes</th><th scope="col">Cerrados</th></tr></thead>
-            <tbody>
-                @foreach ($categorias as $cat)
-                    <tr>
-                        <th scope="row">{{ $cat->nombre }}</th>
-                        <td>{{ (int) ($resumen[$cat->id]->recibidos ?? 0) }}</td>
-                        <td>{{ (int) ($resumen[$cat->id]->pendientes ?? 0) }}</td>
-                        <td>{{ (int) ($resumen[$cat->id]->cerrados ?? 0) }}</td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
+    {{-- Una tarjeta por categoría: hace de leyenda (el color del pin) y de resumen (R16).
+         Al tocarla se filtra esa categoría; al tocarla otra vez se vuelven a ver todas. --}}
+    <ul class="fx-mapa-resumen" aria-label="Totales por categoría">
+        @foreach ($categorias as $cat)
+            @php $elegida = (string) $categoria === (string) $cat->id; @endphp
+            <li>
+                <button type="button" @class(['fx-mapa-cat', 'fx-mapa-cat-activa' => $elegida])
+                    wire:click="$set('categoria', @js($elegida ? '' : (string) $cat->id))"
+                    aria-pressed="{{ $elegida ? 'true' : 'false' }}"
+                    style="--fx-cat: {{ $colores[$cat->codigo?->value] ?? '#677a64' }}">
+                    <span class="fx-mapa-cat-nombre"><span class="fx-mapa-cat-punto"></span>{{ $cat->nombre }}</span>
+                    <span class="fx-mapa-cat-cifra">{{ (int) ($resumen[$cat->id]->pendientes ?? 0) }} <small>pendientes</small></span>
+                    <span class="fx-mapa-cat-detalle">{{ (int) ($resumen[$cat->id]->recibidos ?? 0) }} recibidos · {{ (int) ($resumen[$cat->id]->cerrados ?? 0) }} cerrados</span>
+                </button>
+            </li>
+        @endforeach
+    </ul>
 
     <div
         wire:ignore

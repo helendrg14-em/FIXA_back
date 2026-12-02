@@ -115,7 +115,7 @@ class GestionarIntervencion extends Page implements HasTable
                 $this->registrar(),
             ])
             ->recordAction('detalle')
-            ->paginated([10, 25])
+            ->paginated([10])
             ->emptyStateIcon(Heroicon::OutlinedCalendar)
             ->emptyStateHeading($this->cuadrilla() === null ? 'Sin cuadrilla asignada' : 'No hay trabajo pendiente')
             ->emptyStateDescription($this->cuadrilla() === null

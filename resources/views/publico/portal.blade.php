@@ -3,6 +3,21 @@
 @section('titulo', 'FIXA: reporta baches, focos apagados y basura en Santa Cruz')
 @section('descripcion', 'Con FIXA reportas un bache, una falla de alumbrado o un microbasural en Santa Cruz de la Sierra y sigues su avance con un código, sin crear cuenta.')
 
+@push('cabeza')
+<script>
+    // Modo claro o noche antes de pintar la página, para que no parpadee.
+    // Manda lo que eligió la persona con el botón; si no eligió, sigue el modo de su celular o computadora.
+    (() => {
+        let tema = null;
+        try { tema = localStorage.getItem('fixa-tema'); } catch (e) {}
+        if (tema !== 'claro' && tema !== 'oscuro') {
+            tema = matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro';
+        }
+        document.documentElement.dataset.tema = tema;
+    })();
+</script>
+@endpush
+
 @section('contenido')
 <a class="saltar" href="#contenido">Saltar al contenido</a>
 
@@ -14,7 +29,8 @@
 
 <header class="barra">
     <a href="{{ route('portal') }}" class="marca" aria-label="FIXA, inicio">
-        <img src="{{ recurso('images/fixa-logo.webp') }}" alt="" width="144" height="40">
+        <img class="marca-oscura" src="{{ recurso('images/fixa-logo.webp') }}" alt="" width="144" height="40">
+        <img class="marca-clara" src="{{ recurso('images/fixa-logo-claro.webp') }}" alt="" width="144" height="40">
     </a>
     <button class="barra-menu" type="button" aria-expanded="false" aria-controls="barra-enlaces" aria-label="Abrir menú">
         <x-fixa.icono nombre="menu" class="abrir" />
@@ -29,6 +45,10 @@
             <x-fixa.icono nombre="usuario" /> Iniciar sesión
         </a>
     </nav>
+    <button class="tema" type="button" aria-pressed="false" aria-label="Activar modo noche" title="Activar modo noche">
+        <x-fixa.icono nombre="luna" class="tema-luna" />
+        <x-fixa.icono nombre="sol" class="tema-sol" />
+    </button>
 </header>
 
 <main id="contenido">
@@ -240,6 +260,30 @@
 
 @push('scripts')
 <script>
+    // Botón de modo claro / noche. Guarda la elección; sin elección, acompaña los cambios del sistema.
+    (() => {
+        const raiz = document.documentElement;
+        const boton = document.querySelector('.tema');
+        const sistema = matchMedia('(prefers-color-scheme: dark)');
+        const pintar = (tema) => {
+            raiz.dataset.tema = tema;
+            const noche = tema === 'oscuro';
+            const texto = noche ? 'Activar modo claro' : 'Activar modo noche';
+            boton.setAttribute('aria-pressed', String(noche));
+            boton.setAttribute('aria-label', texto);
+            boton.title = texto;
+        };
+        const elegido = () => { try { return localStorage.getItem('fixa-tema'); } catch (e) { return null; } };
+        pintar(raiz.dataset.tema === 'oscuro' ? 'oscuro' : 'claro');
+        boton.addEventListener('click', () => {
+            const tema = raiz.dataset.tema === 'oscuro' ? 'claro' : 'oscuro';
+            try { localStorage.setItem('fixa-tema', tema); } catch (e) {}
+            pintar(tema);
+        });
+        sistema.addEventListener('change', (e) => { if (!elegido()) pintar(e.matches ? 'oscuro' : 'claro'); });
+    })();
+
+
     // La barra gana sombra al bajar, para separarse del contenido.
     (() => {
         const barra = document.querySelector('.barra');

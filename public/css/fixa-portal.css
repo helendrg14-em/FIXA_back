@@ -334,6 +334,105 @@ html { scrollbar-color: var(--hoja-viva) var(--papel-2); }
 /* ---------- Santa Cruz de noche ---------- */
 .fx-ciudad { display: block; }
 
+/* ---------- Botón de modo claro / noche ---------- */
+.tema {
+    display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; flex: none;
+    border: 0; border-radius: 12px; background: var(--menta); color: var(--bosque); cursor: pointer;
+    transition: background-color .15s ease, color .15s ease, transform .2s var(--salida);
+}
+.tema:hover { background: var(--menta-2); }
+.tema:active { transform: scale(.94); }
+.tema .fx-icono { width: 1.35rem; height: 1.35rem; }
+.tema .tema-sol, .marca .marca-clara { display: none; }
+
+/* ---------- Modo noche: Santa Cruz de noche, verde selva con luces lima ---------- */
+:root[data-tema="oscuro"] {
+    --noche: #0a2318;       /* fondo de la página */
+    --noche-hondo: #061a11; /* franja y pie: encuadran la página */
+    --noche-sup: #123a29;   /* tarjetas */
+    --noche-tinte: #17482f; /* banda de categorías */
+    --noche-chip: #1f5a3a;  /* círculos de íconos */
+    --noche-linea: #285a40;
+    --noche-titulo: #f1f8ea;
+    --noche-texto: #b9cfb7;
+    color-scheme: dark;
+    scrollbar-color: var(--hoja-viva) var(--noche-hondo);
+}
+[data-tema="oscuro"] body { background: var(--noche); color: var(--noche-texto); }
+[data-tema="oscuro"] ::selection { background: var(--lima); color: var(--bosque); }
+[data-tema="oscuro"] :focus-visible { outline-color: var(--lima); }
+
+[data-tema="oscuro"] .tema { background: var(--noche-chip); color: var(--lima); }
+[data-tema="oscuro"] .tema:hover { background: var(--noche-linea); }
+[data-tema="oscuro"] .tema .tema-luna { display: none; }
+[data-tema="oscuro"] .tema .tema-sol { display: block; }
+[data-tema="oscuro"] .marca .marca-oscura { display: none; }
+[data-tema="oscuro"] .marca .marca-clara { display: block; }
+
+[data-tema="oscuro"] .franja { background: var(--noche-hondo); }
+[data-tema="oscuro"] .barra { background: rgba(10, 35, 24, .96); }
+[data-tema="oscuro"] .barra-fija { box-shadow: 0 1px 0 var(--noche-linea), 0 12px 30px -24px rgba(0, 0, 0, .8); }
+[data-tema="oscuro"] .marca { border-right-color: var(--noche-linea); }
+[data-tema="oscuro"] .barra-enlace { color: var(--noche-texto); }
+[data-tema="oscuro"] .barra-enlace:hover { color: var(--lima); }
+[data-tema="oscuro"] .barra-enlace[aria-current="page"] { color: var(--noche-titulo); }
+[data-tema="oscuro"] .barra-enlace::after { background: var(--lima); }
+
+/* El lima es la luz de la ciudad: acción principal, acentos e íconos. */
+[data-tema="oscuro"] .boton-verde { background: var(--lima); color: var(--bosque); box-shadow: 0 10px 24px -14px rgba(201, 228, 110, .55); }
+[data-tema="oscuro"] .boton-verde:hover { background: #d8ee8c; box-shadow: 0 16px 30px -14px rgba(201, 228, 110, .55); }
+[data-tema="oscuro"] .boton-contorno { background: transparent; color: var(--lima); box-shadow: inset 0 0 0 2px var(--lima); }
+[data-tema="oscuro"] .boton-contorno:hover { background: rgba(201, 228, 110, .1); }
+
+[data-tema="oscuro"] .portada { background: radial-gradient(60% 70% at 0% 0%, var(--noche-tinte), transparent 70%), var(--noche); }
+[data-tema="oscuro"] .portada h1 { color: var(--noche-titulo); }
+[data-tema="oscuro"] .portada-acento { color: var(--lima); }
+[data-tema="oscuro"] .portada-texto p { color: var(--noche-texto); }
+[data-tema="oscuro"] .franja-diagonal-hoja { background: linear-gradient(180deg, var(--noche-chip), rgba(156, 204, 60, .55) 80%); }
+
+[data-tema="oscuro"] .seguimiento { background: rgba(18, 58, 41, .97); color: var(--noche-titulo); box-shadow: inset 0 0 0 1px var(--noche-linea), 0 30px 60px -28px rgba(0, 0, 0, .8); }
+[data-tema="oscuro"] .seguimiento-codigo { color: var(--lima); }
+[data-tema="oscuro"] .seguimiento-etiqueta { background: var(--noche-chip); color: var(--noche-texto); }
+[data-tema="oscuro"] .seguimiento-pasos li { color: #8aa38a; }
+[data-tema="oscuro"] .seguimiento-pasos li.hecho, [data-tema="oscuro"] .seguimiento-pasos li.actual { color: var(--noche-titulo); }
+[data-tema="oscuro"] .seguimiento-pasos li::before { background: var(--noche-sup); box-shadow: inset 0 0 0 2px #5b7f68; }
+[data-tema="oscuro"] .seguimiento-pasos li:not(:last-child)::after { background: var(--noche-linea); }
+[data-tema="oscuro"] .seguimiento-pasos li.hecho::before { background: var(--hoja-viva); box-shadow: none; }
+[data-tema="oscuro"] .seguimiento-pasos li.hecho::after { background: var(--hoja-viva); }
+[data-tema="oscuro"] .seguimiento-pasos li.actual::before { background: var(--sol); box-shadow: 0 0 0 3px rgba(244, 178, 35, .3); }
+[data-tema="oscuro"] .seguimiento-pasos small { color: var(--noche-texto); }
+
+[data-tema="oscuro"] .acceso-rapido { background: var(--noche-sup); box-shadow: inset 0 0 0 1px var(--noche-linea); }
+[data-tema="oscuro"] .acceso-rapido:hover { box-shadow: inset 0 0 0 1.5px var(--lima), 0 18px 40px -24px rgba(0, 0, 0, .8); }
+[data-tema="oscuro"] .acceso-rapido-icono { background: var(--noche-chip); color: var(--lima); }
+[data-tema="oscuro"] .acceso-rapido:hover .acceso-rapido-icono { background: var(--lima); color: var(--bosque); }
+[data-tema="oscuro"] .acceso-rapido strong { color: var(--noche-titulo); }
+[data-tema="oscuro"] .acceso-rapido-texto span { color: var(--noche-texto); }
+[data-tema="oscuro"] .acceso-rapido-flecha { color: var(--lima); }
+
+[data-tema="oscuro"] .seccion-cabecera h2 { color: var(--noche-titulo); }
+[data-tema="oscuro"] .seccion-cabecera p { color: var(--noche-texto); }
+[data-tema="oscuro"] .categorias { background: var(--noche-tinte); }
+[data-tema="oscuro"] .categoria + .categoria { border-left-color: var(--noche-linea); }
+[data-tema="oscuro"] .categoria dt { color: var(--noche-titulo); }
+[data-tema="oscuro"] .categoria-icono { background: var(--noche-chip); color: var(--lima); box-shadow: inset 0 0 0 2px rgba(201, 228, 110, .45); }
+[data-tema="oscuro"] .categoria dd { color: var(--noche-texto); }
+
+[data-tema="oscuro"] .pasos::before { background: linear-gradient(90deg, var(--hoja-viva), var(--lima) 60%, var(--sol)); }
+[data-tema="oscuro"] .pasos li::before { background: var(--lima); color: var(--bosque); box-shadow: 0 0 0 6px var(--noche); }
+[data-tema="oscuro"] .pasos li:last-child::before { background: var(--sol); }
+[data-tema="oscuro"] .pasos h3 { color: var(--noche-titulo); }
+[data-tema="oscuro"] .pasos p { color: var(--noche-texto); }
+
+[data-tema="oscuro"] .entidades li { border-top-color: var(--noche-linea); }
+[data-tema="oscuro"] .entidades strong { color: var(--noche-titulo); }
+[data-tema="oscuro"] .entidades span { color: var(--noche-texto); }
+[data-tema="oscuro"] .aviso { background: #3b2a0c; color: #ffd877; }
+[data-tema="oscuro"] .aviso .fx-icono { color: var(--sol); }
+
+[data-tema="oscuro"] .descarga { background: radial-gradient(80% 120% at 100% 50%, rgba(46, 154, 88, .5), transparent 70%), #134a30; box-shadow: inset 0 0 0 1px var(--noche-linea); }
+[data-tema="oscuro"] .pie { background: var(--noche-hondo); }
+
 /* ---------- Acceso (crear contraseña) ---------- */
 .acceso {
     min-height: 100dvh; display: flex; flex-direction: column; gap: clamp(1rem, 2.2vh, 1.75rem);
