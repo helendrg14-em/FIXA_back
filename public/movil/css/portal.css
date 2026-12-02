@@ -18,6 +18,7 @@
     .portada-foto { clip-path: polygon(0 10%, 100% 0, 100% 100%, 0 100%); }
     .franja-diagonal-sol { clip-path: polygon(0 6%, 100% -4%, 100% 0, 0 10%); background: var(--crema); }
     .franja-diagonal-hoja { clip-path: polygon(0 2%, 100% -8%, 100% -4%, 0 6%); background: var(--brote); }
+    [data-tema="oscuro"] .franja-diagonal-hoja { background: var(--brote); }
 
     .accesos { grid-template-columns: 1fr; }
     .categorias { grid-template-columns: 1fr; padding: .5rem 0; }
@@ -76,6 +77,13 @@
     .barra-enlace::after { display: none; }
     .barra-enlace[aria-current="page"] { color: var(--hoja); }
     .barra-enlaces .boton { margin: .75rem 0 0; }
+    .tema { margin-left: .5rem; }
+
+    [data-tema="oscuro"] .barra-menu { background: var(--noche-chip); color: var(--lima); }
+    [data-tema="oscuro"] .barra-enlaces { background: var(--noche); box-shadow: 0 1px 0 var(--noche-linea), 0 24px 30px -20px rgba(0, 0, 0, .7); }
+    [data-tema="oscuro"] .barra-abierta { box-shadow: 0 1px 0 var(--noche-linea); }
+    [data-tema="oscuro"] .barra-enlaces .barra-enlace { border-bottom-color: var(--noche-linea); }
+    [data-tema="oscuro"] .barra-enlace[aria-current="page"] { color: var(--lima); }
 }
 
 /* Celular */
