@@ -4,6 +4,9 @@
 /* Laptop angosta: el lema de la franja cede espacio. */
 @media (max-width: 75rem) {
     .franja .franja-lema { display: none; }
+    /* El pie pasa la marca arriba y deja las tres columnas de enlaces debajo. */
+    .pie-columnas { grid-template-columns: repeat(3, auto); }
+    .pie-marca { grid-column: 1 / -1; }
 }
 
 /* Tablet */
@@ -13,7 +16,7 @@
     .portada-visual { min-height: 28rem; }
     /* La diagonal pasa arriba: la foto entra en cuña desde la izquierda. */
     .portada-foto { clip-path: polygon(0 10%, 100% 0, 100% 100%, 0 100%); }
-    .franja-diagonal-sol { clip-path: polygon(0 6%, 100% -4%, 100% 0, 0 10%); background: var(--sol); }
+    .franja-diagonal-sol { clip-path: polygon(0 6%, 100% -4%, 100% 0, 0 10%); background: var(--crema); }
     .franja-diagonal-hoja { clip-path: polygon(0 2%, 100% -8%, 100% -4%, 0 6%); background: var(--brote); }
 
     .accesos { grid-template-columns: 1fr; }
@@ -33,8 +36,9 @@
     .pasos-anima.en-vista::before { scale: 1 1; }
 
     .otros { grid-template-columns: 1fr; }
-    .pie { grid-template-columns: 1fr; }
-    .pie-logo { border-right: 0; padding-right: 0; }
+    .pie { padding-top: 3rem; }
+    .pie-columnas { grid-template-columns: 1fr 1fr; gap: 2rem 1.5rem; }
+    .pie-credito { flex-direction: column; }
 
     /* La tarjeta se apila: el panel verde queda arriba como encabezado corto. */
     .acceso { padding-left: 1rem; padding-right: 1rem; }

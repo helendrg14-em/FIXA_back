@@ -10,6 +10,7 @@
     --lima: #c9e46e;
     --sol: #f4b223;
     --sol-claro: #ffd877;
+    --crema: #d2b77d;
     --naranja: #ec7b12;
     --naranja-suave: #fff1df;
     --blanco: #fcfdfb;
@@ -135,21 +136,17 @@ html { scrollbar-color: var(--hoja-viva) var(--papel-2); }
     display: grid; font-size: clamp(2.75rem, 5vw, 4.75rem); font-weight: 800; letter-spacing: -.035em; line-height: 1;
     color: var(--bosque);
 }
-.portada-acento { position: relative; justify-self: start; color: var(--hoja); padding-bottom: .12em; }
-.portada-trazo {
-    position: absolute; left: 0; right: 0; bottom: -.1em; width: 100%; height: .32em; overflow: visible;
-    fill: none; stroke: var(--sol); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1;
-}
+.portada-acento { justify-self: start; color: var(--hoja); }
 .portada-texto p { max-width: 33rem; margin: 1.75rem 0 2.25rem; font-size: clamp(1.125rem, 1.5vw, 1.3125rem); color: var(--tinta-2); }
 .portada-acciones { display: flex; flex-wrap: wrap; gap: .9rem; }
 
 .portada-visual { position: relative; }
-/* Corte diagonal con dos franjas, verde y sol, como las del logo. */
+/* Corte diagonal con dos franjas, verde y crema. */
 .portada-foto, .franja-diagonal { position: absolute; inset: 0; }
 .portada-foto { clip-path: polygon(20% 0, 100% 0, 100% 100%, 4% 100%); background: var(--bosque); overflow: hidden; }
 .franja-diagonal-sol {
     clip-path: polygon(15.5% 0, 20.5% 0, 4.5% 100%, -.5% 100%);
-    background: linear-gradient(180deg, rgba(244, 178, 35, 0) 5%, var(--sol) 70%);
+    background: linear-gradient(180deg, rgba(210, 183, 125, 0) 5%, var(--crema) 70%);
 }
 .franja-diagonal-hoja {
     clip-path: polygon(10% 0, 16% 0, 0% 100%, -6% 100%);
@@ -305,15 +302,34 @@ html { scrollbar-color: var(--hoja-viva) var(--papel-2); }
 
 /* ---------- Pie ---------- */
 .pie {
-    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.25rem clamp(1.5rem, 4vw, 3.5rem); align-items: center;
-    padding: 2.5rem var(--margen) 1.5rem; background: var(--menta); color: var(--tinta-2);
+    display: grid; gap: 2.5rem;
+    padding: 4rem var(--margen) 2rem; background: #033f26; color: var(--menta-2);
 }
-.pie-logo { height: 40px; width: auto; padding-right: clamp(1.5rem, 4vw, 3.5rem); border-right: 1px solid var(--menta-2); box-sizing: content-box; }
-.pie-texto { max-width: 34rem; font-size: 1rem; }
-.pie-enlaces { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
-.pie-enlaces a { color: var(--hoja-oscura); min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; font-size: 1rem; }
-.pie-enlaces a:hover { color: var(--bosque); }
-.pie-credito { grid-column: 1 / -1; padding-top: 1.25rem; border-top: 1px solid var(--menta-2); font-size: .8125rem; color: #5d7360; }
+.pie-columnas {
+    display: grid; grid-template-columns: minmax(0, 24rem) repeat(3, auto);
+    justify-content: space-between; gap: 2.5rem 4rem; align-items: start;
+}
+.pie-marca { display: grid; gap: 1.25rem; justify-items: start; }
+.pie-marca p { font-size: 1rem; line-height: 1.4; }
+.pie-logo { height: 40px; width: auto; }
+.pie-lugar {
+    display: inline-flex; align-items: center; gap: .5rem; padding: .5rem 1rem .5rem .875rem;
+    border: 1px solid rgba(252, 253, 251, .35); border-radius: 999px; color: var(--blanco); font-weight: 700; font-size: .875rem;
+}
+.pie-lugar .fx-icono { width: 1rem; height: 1rem; }
+.pie-grupo h2 { font: 700 1.0625rem/1.4 var(--texto); letter-spacing: 0; color: var(--blanco); margin-bottom: .5rem; }
+.pie-grupo ul { list-style: none; margin: 0; padding: 0; }
+.pie-grupo a {
+    display: inline-flex; align-items: center; gap: .625rem; min-height: 44px;
+    color: var(--menta-2); font-size: .9375rem; text-decoration: none;
+}
+.pie-grupo a:hover { color: var(--blanco); text-decoration: underline; }
+.pie-grupo .fx-icono { width: 1.125rem; height: 1.125rem; }
+.pie-github { fill: currentColor; stroke: none; }
+.pie-credito {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem;
+    padding-top: 2rem; border-top: 1px solid rgba(252, 253, 251, .18); font-size: .875rem;
+}
 
 /* ---------- Santa Cruz de noche ---------- */
 .fx-ciudad { display: block; }
@@ -409,7 +425,6 @@ html { scrollbar-color: var(--hoja-viva) var(--papel-2); }
 
 /* ---------- Movimiento ---------- */
 @keyframes encender-ciudad { from { opacity: 0; filter: brightness(.2) blur(8px); } }
-@keyframes trazar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes subir { from { opacity: 0; transform: translateY(18px); } }
 @keyframes encender { from { background: #fff; box-shadow: inset 0 0 0 2px #b3c0ae; } }
 @keyframes palomita { from { stroke-dashoffset: 30; } to { stroke-dashoffset: 0; } }
@@ -417,7 +432,6 @@ html { scrollbar-color: var(--hoja-viva) var(--papel-2); }
 /* Una secuencia: la ciudad se enciende, aparecen los reportes y el ejemplo avanza paso a paso. */
 @media (prefers-reduced-motion: no-preference) {
     .portada-ciudad { animation: encender-ciudad 1.6s var(--salida) both; }
-    .portada-trazo path { animation: trazar .9s var(--salida) .5s both; }
     .seguimiento { animation: subir .8s var(--salida) 1.3s both; }
     .seguimiento-pasos li.hecho::before, .seguimiento-pasos li.actual::before {
         animation: encender .4s ease both; animation-delay: calc(1.9s + var(--i) * .35s);
