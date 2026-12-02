@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Providers\AppServiceProvider;
+use App\Providers\Filament\AdminPanelProvider;
+use Filament\Panel;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
@@ -21,6 +24,16 @@ class DespliegueTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertHeaderMissing('Strict-Transport-Security');
+    }
+
+    public function test_con_app_url_https_las_fuentes_del_panel_se_piden_por_https(): void
+    {
+        config(['app.url' => 'https://fixa.lat']);
+
+        (new AppServiceProvider($this->app))->register();
+        $panel = (new AdminPanelProvider($this->app))->panel(Panel::make());
+
+        $this->assertStringStartsWith('https://', (string) $panel->getFontUrl());
     }
 
     public function test_mailgun_envia_por_api_y_no_por_smtp(): void
