@@ -83,6 +83,9 @@ body.fi-body { font-size: 1rem; color: var(--fx-tinta); }
 .fi-ta-row:hover { background-color: #f8fbf5; }
 
 /* Botones e insumos */
+/* Paginación: solo la numeración, centrada. El total («Se muestran de 1 a 10…») se quita. */
+.fi-pagination.fi-pagination { display: flex; justify-content: center; align-items: center; gap: .75rem; }
+.fi-pagination .fi-pagination-overview { display: none; }
 .fi-btn { min-height: 2.75rem; transition: background-color .15s ease, transform .12s ease, box-shadow .15s ease; }
 .fi-btn:active { transform: scale(.98); }
 /* Filament elige un tono claro con texto oscuro; el verde hoja con texto blanco se lee mejor y es el del logo. */
@@ -158,13 +161,29 @@ body.fi-body { font-size: 1rem; color: var(--fx-tinta); }
 .fx-login-perfiles span { color: #d2dfcd; }
 .fx-login-nota { display: flex; align-items: center; gap: .6rem; font-size: .875rem; color: #b6c9b2; }
 .fx-login-nota svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: var(--fx-lima); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-/* La ciudad de noche asoma abajo a la derecha; screen apaga el negro y la máscara borra los bordes. */
-.fx-login-ciudad {
-    position: absolute; z-index: -1; width: 36rem; height: 36rem; right: -15rem; bottom: -13rem;
-    mix-blend-mode: screen; opacity: .8;
-    -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent);
-    mask-image: radial-gradient(closest-side, #000 55%, transparent);
+/* La catedral se apoya en el borde inferior. luminosity le quita los colores del dibujo y la deja en el
+   verde de la columna; la máscara borra el cielo para que solo quede la silueta. */
+.fx-login-catedral {
+    position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; width: 100%; height: 62%;
+    object-fit: cover; object-position: 50% 100%;
+    mix-blend-mode: luminosity; opacity: .42;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 45%, #000 80%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 45%, #000 80%, transparent 100%);
+    pointer-events: none;
 }
+.fx-login-acciones { display: flex; align-items: center; gap: .75rem; }
+
+/* Botón de modo claro / noche (panel y acceso) */
+.fx-tema {
+    display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; flex: none;
+    border: 0; border-radius: 12px; background: #edf5e8; color: var(--fx-bosque); cursor: pointer;
+    transition: background-color .15s ease, transform .2s var(--fx-salida);
+}
+.fx-tema:hover { background: #dcebd3; }
+.fx-tema:active { transform: scale(.94); }
+.fx-tema .fx-icono { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fx-tema .fx-tema-sol { display: none; }
+.fi-topbar .fx-tema { margin-inline-end: .5rem; }
 
 /* ---------- Santa Cruz de noche (compartido con el portal) ---------- */
 .fx-ciudad { display: block; }
@@ -542,21 +561,122 @@ button.fx-cal-feriado:hover { background: var(--fx-bosque-2); box-shadow: inset 
 .fx-cal-muestra-hoy { box-shadow: inset 0 0 0 2px var(--fx-hoja); }
 
 /* ---- Mapa de reportes (resources/views/panel/mapa-ciudad.blade.php) ---- */
-.fx-mapa-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
-.fx-mapa-filtros > .fi-input-wrp { min-width: 14rem; }
-.fx-mapa-resumen { overflow-x: auto; }
-.fx-mapa-resumen table { width: 100%; max-width: 40rem; border-collapse: collapse; font-size: .875rem; }
-.fx-mapa-resumen th, .fx-mapa-resumen td { padding: .5rem .75rem; border-bottom: 1px solid #dbe3d5; text-align: right; }
-.fx-mapa-resumen th:first-child { text-align: left; }
-.fx-mapa-leyenda { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: 0; padding: 0; list-style: none; font-size: .875rem; }
-.fx-mapa-leyenda li { display: flex; align-items: center; gap: .375rem; }
-.fx-mapa-leyenda span { width: .875rem; height: .875rem; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #b3c0ae; }
+/* Los cinco filtros en una sola fila; en pantallas medianas pasan a tres y en celular a uno. */
+.fx-mapa-filtros { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem; }
+.fx-mapa-filtros > .fi-input-wrp { min-width: 0; }
+@media (max-width: 80rem) { .fx-mapa-filtros { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Tarjetas por categoría: leyenda y totales en un solo lugar */
+.fx-mapa-resumen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.fx-mapa-cat {
+    width: 100%; display: grid; gap: .2rem; text-align: start; cursor: pointer;
+    padding: .85rem 1rem .9rem; border: 0; border-radius: 14px; font: inherit; color: var(--fx-tinta);
+    background: #fff; box-shadow: inset 0 0 0 1px var(--fx-linea);
+    transition: box-shadow .15s ease, background-color .15s ease, transform .2s var(--fx-salida);
+}
+.fx-mapa-cat:hover { transform: translateY(-1px); box-shadow: inset 0 0 0 1.5px var(--fx-cat); }
+.fx-mapa-cat-activa { box-shadow: inset 0 0 0 2px var(--fx-cat); background: #f6faf2; }
+.fx-mapa-cat-nombre { display: flex; align-items: center; gap: .5rem; font-weight: 700; font-size: .9375rem; }
+.fx-mapa-cat-punto { width: .75rem; height: .75rem; flex: none; border-radius: 50%; background: var(--fx-cat); box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--fx-cat); }
+.fx-mapa-cat-cifra { font: 800 1.75rem/1.1 var(--fx-titulo); letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-top: .25rem; }
+.fx-mapa-cat-cifra small { font-family: 'Atkinson Hyperlegible', sans-serif; font-size: .875rem; font-weight: 600; letter-spacing: 0; color: var(--fx-tinta-2); }
+.fx-mapa-cat-detalle { font-size: .8125rem; color: var(--fx-tinta-2); font-variant-numeric: tabular-nums; }
 .fx-mapa-total { margin: 0 0 .5rem; font-size: .875rem; color: #4f614d; }
 .fx-mapa-ciudad { height: max(420px, calc(100vh - 290px)); border-radius: 12px; border: 1px solid #dbe3d5; z-index: 0; }
 .fx-mapa-caso { height: clamp(220px, 34vh, 320px); border-radius: 12px; border: 1px solid #dbe3d5; z-index: 0; }
 .fx-mapa-caso-pie { margin-top: .5rem; font-size: .8125rem; color: #4f614d; }
 .fx-mapa-caso-pie a { color: #17643a; font-weight: 600; text-decoration: underline; }
 @media (max-width: 640px) {
-    .fx-mapa-filtros > .fi-input-wrp { min-width: 100%; }
+    .fx-mapa-filtros, .fx-mapa-resumen { grid-template-columns: minmax(0, 1fr); }
     .fx-mapa-ciudad { height: 60vh; }
 }
+
+/* ---------- Modo noche: Santa Cruz de noche, verde selva con luces lima ----------
+   Filament pone la clase .dark en <html> según el modo del celular o la computadora, o según lo que
+   el funcionario elija en su menú. Los tokens --fx-* cambian aquí y casi todo lo demás los sigue;
+   abajo solo van los blancos y verdes claros que estaban escritos a mano. */
+.dark {
+    --fx-papel: #0a2318;
+    --fx-papel-2: #17482f;
+    --fx-tinta: #f1f8ea;
+    --fx-tinta-2: #b9cfb7;
+    --fx-linea: #285a40;
+    --fx-naranja-suave: #3b2a0c;
+    --fx-superficie: #123a29;
+    --fx-chip: #1f5a3a;
+    color-scheme: dark;
+}
+.dark :focus-visible { outline-color: var(--fx-lima); }
+.dark .fx-tema { background: var(--fx-chip); color: var(--fx-lima); }
+.dark .fx-tema:hover { background: var(--fx-linea); }
+.dark .fx-tema .fx-tema-luna { display: none; }
+.dark .fx-tema .fx-tema-sol { display: block; }
+.dark .fx-login-catedral { opacity: .32; }
+.dark .fi-sidebar.fi-sidebar, .dark .fi-sidebar-header.fi-sidebar-header { background-color: #061a11; }
+.dark .fi-sidebar.fi-sidebar {
+    background-image: radial-gradient(120% 60% at 0% 100%, rgba(46, 154, 88, .22), transparent 70%),
+                      linear-gradient(180deg, #0b2a1d, #061a11);
+}
+.dark .fi-sidebar-header.fi-sidebar-header { background: transparent; }
+.dark .fi-topbar.fi-topbar, .dark .fi-topbar nav { background-color: var(--fx-papel); }
+.dark .fi-logo .fx-logo-oscuro { display: none; }
+.dark .fi-logo .fx-logo-claro { display: block; }
+
+/* Superficies */
+.dark .fi-section, .dark .fi-ta-ctn, .dark .fi-wi-widget .fi-section, .dark .fi-fo-repeater-item,
+.dark .fi-modal-window, .dark .fi-dropdown-panel { background-color: var(--fx-superficie); }
+.dark .fi-ta-header-cell, .dark .fi-ta-header-toolbar { background-color: var(--fx-papel-2); }
+.dark .fi-ta-row:hover { background-color: #17482f; }
+
+/* Acción principal en lima, como en el portal */
+.dark .fi-btn.fi-color-primary:not(.fi-outlined) { background-color: var(--fx-lima); color: var(--fx-bosque); }
+.dark .fi-btn.fi-color-primary:not(.fi-outlined) .fi-icon { color: var(--fx-bosque); }
+.dark .fi-btn.fi-color-primary:not(.fi-outlined):hover { background-color: #d8ee8c; box-shadow: 0 10px 22px -14px rgba(201, 228, 110, .6); }
+.dark .fi-input-wrp:focus-within { box-shadow: 0 0 0 2px var(--fx-lima); }
+
+/* Acceso (login) */
+.dark .fi-simple-layout:has(.fx-login-marca) {
+    background: radial-gradient(50% 60% at 0% 0%, #17482f, transparent 70%),
+                radial-gradient(40% 50% at 100% 100%, #1f5a3a, transparent 70%), var(--fx-papel);
+}
+.dark .fx-login-portal { color: var(--fx-lima); background: transparent; box-shadow: inset 0 0 0 2px var(--fx-lima); }
+.dark .fx-login-portal:hover { background: rgba(201, 228, 110, .1); }
+.dark .fi-simple-layout:has(.fx-login-marca) .fi-simple-main-ctn {
+    background: var(--fx-superficie); box-shadow: 0 1px 0 var(--fx-linea), 0 30px 60px -36px rgba(0, 0, 0, .8);
+}
+.dark .fx-login-cabecera-logo .fx-logo-oscuro { display: none; }
+.dark .fx-login-cabecera-logo .fx-logo-claro { display: block; }
+
+/* Escritorio */
+.dark .fx-bloque, .dark .fx-cal { background: var(--fx-superficie); }
+.dark .fx-fila:hover, .dark .fx-acceso:hover, .dark .fx-acceso:focus-visible { background: #17482f; }
+.dark .fx-avatar, .dark .fx-acceso-icono, .dark .fx-vacio-icono { background: var(--fx-chip); color: var(--fx-lima); }
+.dark .fx-agenda-hoy { background: #17482f; }
+.dark .fx-agenda-atrasada .fx-fecha span, .dark .fx-chip-naranja { color: #ffd877; }
+.dark .fx-datos > .fx-datos-destacado { background: var(--fx-chip); }
+.dark .fx-enlace { color: var(--fx-lima); }
+
+/* Gestionar y consultar casos */
+.dark .fx-casos-bandeja .fi-header, .dark .fx-seguimiento-bandeja .fi-header { box-shadow: inset 0 0 0 1px var(--fx-linea); }
+.dark .fx-casos-detalle .fi-header { background: linear-gradient(115deg, var(--fx-superficie), #17482f); border-inline-start-color: var(--fx-lima); }
+.dark .fx-casos-bandeja .fi-tabs-item.fi-active { background-color: var(--fx-chip); }
+.dark .fx-casos-bandeja .fi-ta-header-toolbar { background: var(--fx-superficie); }
+.dark .fx-casos-bandeja .fi-ta-row:hover, .dark .fx-casos-bandeja .fi-ta-row:focus-within { background-color: #17482f; }
+.dark .fx-casos-bandeja .fx-caso-consultar { background: var(--fx-chip); color: var(--fx-lima); }
+.dark .fx-casos-bandeja .fx-caso-consultar:hover { background: var(--fx-linea); }
+.dark .fx-casos-detalle .fx-caso-seccion .fi-section-header { background: linear-gradient(105deg, #17482f, var(--fx-superficie)); }
+.dark .fx-casos-detalle .fx-caso-seccion .fi-section-header .fi-icon { color: var(--fx-lima); }
+.dark .fx-chip-ok { color: var(--fx-lima); background: var(--fx-chip); }
+.dark .fx-chip-error { color: #ffb4a8; background: #4a1c16; }
+.dark .fx-historial-item::before { background: var(--fx-superficie); }
+
+/* Mapa */
+.dark .fx-mapa-cat { background: var(--fx-superficie); }
+.dark .fx-mapa-cat-activa { background: #17482f; }
+.dark .fx-mapa-cat-punto { box-shadow: 0 0 0 2px var(--fx-superficie), 0 0 0 3px var(--fx-cat); }
+.dark .fx-mapa-total { color: var(--fx-tinta-2); }
+
+/* Calendario */
+.dark .fx-cal-boton { background: transparent; color: var(--fx-lima); }
+.dark .fx-cal-boton:hover, .dark button.fx-cal-dia:hover { background: #17482f; box-shadow: inset 0 0 0 1.5px var(--fx-lima); }
+.dark .fx-cal-feriado, .dark .fx-cal-muestra-feriado { background: #061a11; box-shadow: inset 0 0 0 1px var(--fx-lima); }

@@ -239,6 +239,24 @@ class OperacionesAdminTest extends TestCase
         $this->assertDatabaseHas('reportes', ['id' => $reporte->id]);
     }
 
+    public function test_reportes_se_filtran_y_ordenan_por_categoria(): void
+    {
+        $this->actingAs($this->usuario());
+        $luz = Categoria::forceCreate([
+            'unidad_id' => $this->unidad->id, 'codigo' => 'alumbrado', 'nombre' => 'Alumbrado',
+            'descripcion' => 'Focos', 'radio_cercania_m' => 50,
+        ]);
+        $bache = $this->reporte($this->caso(EstadoCaso::Recibida), 'FX-2026-000201', CanalOrigen::AppMovil);
+        $foco = $this->reporte(tap($this->caso(EstadoCaso::Recibida))->update(['categoria_id' => $luz->id]), 'FX-2026-000202', CanalOrigen::AppMovil);
+
+        Livewire::test(GestionarReportes::class)
+            ->sortTable('caso.categoria.nombre')
+            ->assertCanSeeTableRecords([$foco, $bache], inOrder: true)
+            ->filterTable('categoria', (string) $luz->id)
+            ->assertCanSeeTableRecords([$foco])
+            ->assertCanNotSeeTableRecords([$bache]);
+    }
+
     private function caso(EstadoCaso $estado): Caso
     {
         return Caso::create(['unidad_id' => $this->unidad->id, 'categoria_id' => $this->categoria->id, 'estado' => $estado]);

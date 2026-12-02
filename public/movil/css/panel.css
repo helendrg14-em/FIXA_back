@@ -17,7 +17,7 @@
     .fx-login-cabecera { grid-column: 1; margin-bottom: 1.25rem; }
     .fx-login-marca { grid-column: 1; grid-row: 2; border-radius: 22px 22px 0 0; gap: 1rem; padding: 1.5rem 1.25rem 1.75rem; box-shadow: none; }
     .fx-login-isotipo { display: none; }
-    .fx-login-ciudad { width: 24rem; height: 24rem; right: -8rem; bottom: -10rem; opacity: .5; }
+    .fx-login-catedral { height: 100%; opacity: .3; }
     .fx-login-texto h2 { font-size: 1.625rem; }
     .fx-login-texto > p:not(.fx-login-etiqueta), .fx-login-perfiles, .fx-login-nota { display: none; }
     .fi-simple-layout:has(.fx-login-marca) .fi-simple-main-ctn {

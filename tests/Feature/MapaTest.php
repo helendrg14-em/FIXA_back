@@ -102,6 +102,17 @@ class MapaTest extends TestCase
         $this->assertCount(3, $mapa(['desde' => 'no-es-fecha'])->instance()->puntos());
     }
 
+    public function test_elegir_una_categoria_filtra_el_mapa_pero_no_los_totales_de_las_otras(): void
+    {
+        $this->actingAs($this->usuario());
+
+        $pagina = Livewire::test(Mapa::class)->set('estado', 'todos')->set('categoria', (string) $this->luz->categoria_id);
+
+        $this->assertSame([$this->luz->id], array_column($pagina->instance()->puntos(), 'id'));
+        $this->assertSame(2, (int) $pagina->viewData('resumen')[$this->bache->categoria_id]->recibidos);
+        $this->assertSame(1, (int) $pagina->viewData('resumen')[$this->luz->categoria_id]->recibidos);
+    }
+
     public function test_el_supervisor_solo_ve_los_casos_de_su_unidad(): void
     {
         $this->actingAs($this->usuario(TipoUsuario::Supervisor, ['unidad_id' => $this->vialidad->id]));

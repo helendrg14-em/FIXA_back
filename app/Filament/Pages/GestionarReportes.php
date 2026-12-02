@@ -8,6 +8,8 @@ use App\Enums\CanalOrigen;
 use App\Enums\EstadoCaso;
 use App\Filament\Resources\Casos\AccionesCaso;
 use App\Filament\Resources\Casos\CasoResource;
+use App\Models\Caso;
+use App\Models\Categoria;
 use App\Models\Reporte;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -19,8 +21,10 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class GestionarReportes extends Page implements HasTable
 {
@@ -73,15 +77,28 @@ class GestionarReportes extends Page implements HasTable
             ->columns([
                 TextColumn::make('codigo')->label('Código')->searchable()->weight('bold'),
                 TextColumn::make('caso_id')->label('Caso')->prefix('#'),
-                TextColumn::make('caso.categoria.nombre')->label('Categoría')->wrap(),
+                // Ordena por el nombre de la categoría del caso (subconsulta: la tabla es de reportes).
+                TextColumn::make('caso.categoria.nombre')->label('Categoría')->wrap()
+                    ->sortable(query: fn (Builder $query, string $direction): Builder => $query->orderBy(
+                        Caso::query()->join('categorias', 'categorias.id', '=', 'casos.categoria_id')
+                            ->select('categorias.nombre')->whereColumn('casos.id', 'reportes.caso_id')->limit(1),
+                        $direction,
+                    )),
                 TextColumn::make('canal_origen')->label('Canal'),
                 TextColumn::make('caso.estado')->label('Estado del caso')->badge()
                     ->color(fn (EstadoCaso $state): string => CasoResource::colorEstado($state)),
                 TextColumn::make('fecha_registro')->label('Recibido')->dateTime('d/m/Y H:i')->sortable()->visibleFrom('md'),
             ])
             ->filters([
+                SelectFilter::make('categoria')->label('Categoría')->native(false)
+                    ->options(fn (): array => Categoria::query()->orderBy('id')->pluck('nombre', 'id')->all())
+                    ->query(fn (Builder $query, array $data): Builder => blank($data['value'] ?? null) ? $query
+                        : $query->whereHas('caso', fn (Builder $caso) => $caso->where('categoria_id', (int) $data['value']))),
                 SelectFilter::make('canal_origen')->label('Canal')->options(CanalOrigen::class)->native(false),
             ])
+            // Los filtros quedan a la vista, encima de la tabla, y no escondidos tras el ícono del embudo.
+            ->filtersLayout(FiltersLayout::AboveContent)
+            ->filtersFormColumns(['default' => 1, 'sm' => 2])
             ->deferFilters(false)
             ->recordActions([
                 Action::make('verReporte')->label('Ver en el caso')->icon(Heroicon::OutlinedEye)
