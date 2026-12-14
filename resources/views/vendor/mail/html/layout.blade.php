@@ -17,14 +17,14 @@
 /* El tema va en línea; aquí solo lo que cambia en modo oscuro. Gmail no lee esta regla y
    oscurece por su cuenta: por eso el logo y el botón claros también se leen sobre fondo oscuro. */
 @media (prefers-color-scheme: dark) {
-body, .wrapper, .body { background-color: #0b1410 !important; }
-.inner-body { background-color: #14211a !important; border-color: #294235 !important; }
+body, .wrapper, .body { background-color: #0a1414 !important; }
+.inner-body { background-color: #122121 !important; border-color: #254143 !important; }
 h1 { color: #ffffff !important; }
-p, td { color: #d5ddd0 !important; }
-.subcopy { border-top-color: #294235 !important; }
-.subcopy p, .footer p { color: #b3c0ae !important; }
-.subcopy a { color: #81cf9c !important; }
-a.button { background-color: #81cf9c !important; border-color: #81cf9c !important; color: #0b2418 !important; }
+p, td { color: #cddede !important; }
+.subcopy { border-top-color: #254143 !important; }
+.subcopy p, .footer p { color: #a9c1c2 !important; }
+.subcopy a { color: #6eccd1 !important; }
+a.button { background-color: #6eccd1 !important; border-color: #6eccd1 !important; color: #062a30 !important; }
 .logo-claro { display: none !important; }
 .logo-oscuro { display: inline-block !important; }
 }
