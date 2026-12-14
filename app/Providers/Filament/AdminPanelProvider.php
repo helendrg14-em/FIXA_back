@@ -34,6 +34,10 @@ class AdminPanelProvider extends PanelProvider
         Table::configureUsing(fn (Table $table) => $table
             ->paginationPageOptions([self::FILAS_POR_PAGINA])
             ->defaultPaginationPageOption(self::FILAS_POR_PAGINA)
+            // En celular cada fila se vuelve una ficha: así no hay que deslizar de lado para llegar a los botones.
+            ->stackedOnMobile()
+            // «Filtros» con su nombre: el embudo solo no se entiende.
+            ->filtersTriggerAction(fn (Action $action): Action => $action->button()->outlined()->label('Filtros'))
             ->paginated(fn (Table $table): bool => ($table->getLivewire()->getFilteredTableQuery()?->count() ?? 0) > self::FILAS_POR_PAGINA));
     }
 
@@ -60,10 +64,10 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::HEAD_START, fn (): string => view('partes.precarga-fuentes')->render())
             // Escalas armadas a partir del logo: 600 es el verde hoja, 950 el verde bosque del texto y warning el naranja de la hoja.
             ->colors([
-                'primary' => [50 => '#effaf2', 100 => '#d8f2df', 200 => '#b3e4c2', 300 => '#81cf9c', 400 => '#4fb474', 500 => '#2e9a58', 600 => '#1f7d47', 700 => '#1b643b', 800 => '#194f31', 900 => '#15412a', 950 => '#0b2418'],
-                'gray' => [50 => '#f5f7f2', 100 => '#e9eee5', 200 => '#d5ddd0', 300 => '#b3c0ae', 400 => '#889884', 500 => '#677a64', 600 => '#4f614d', 700 => '#3e4e3d', 800 => '#2a3a2e', 900 => '#172a20', 950 => '#0c1a13'],
-                'info' => [50 => '#f1f7eb', 100 => '#e3eed9', 200 => '#cedfbd', 300 => '#adc89a', 400 => '#8aaf76', 500 => '#6f945b', 600 => '#557645', 700 => '#466139', 800 => '#374d2d', 900 => '#2c4025', 950 => '#172414'],
-                'success' => [50 => '#f6fbe9', 100 => '#eaf5cf', 200 => '#d5eca3', 300 => '#b8dd6c', 400 => '#9ccc3c', 500 => '#7fb126', 600 => '#628c1b', 700 => '#4b6b19', 800 => '#3e5619', 900 => '#354919', 950 => '#1a2808'],
+                'primary' => [50 => '#eef8f8', 100 => '#d5ecec', 200 => '#aedada', 300 => '#79bfbf', 400 => '#3f9f9f', 500 => '#178582', 600 => '#0d6a6d', 700 => '#0b5559', 800 => '#0c474b', 900 => '#0a3a3f', 950 => '#062a30'],
+                'gray' => [50 => '#f4f8f8', 100 => '#e4efef', 200 => '#cddede', 300 => '#a9c1c2', 400 => '#7d999a', 500 => '#5b7b7c', 600 => '#446163', 700 => '#354e50', 800 => '#253a3b', 900 => '#13292b', 950 => '#0a1a1a'],
+                'info' => [50 => '#f0f5f9', 100 => '#dfe9f1', 200 => '#c2d4e2', 300 => '#98b6cb', 400 => '#6c93ae', 500 => '#4f7894', 600 => '#3f627c', 700 => '#355166', 800 => '#2e4455', 900 => '#293a48', 950 => '#1a2530'],
+                'success' => [50 => '#effaf2', 100 => '#d8f2df', 200 => '#b3e4c2', 300 => '#81cf9c', 400 => '#4fb474', 500 => '#2e9a58', 600 => '#1f7d47', 700 => '#1b643b', 800 => '#194f31', 900 => '#15412a', 950 => '#0b2418'],
                 'warning' => [50 => '#fff6eb', 100 => '#ffe9cc', 200 => '#fdd096', 300 => '#fab05a', 400 => '#f5952f', 500 => '#ec7b12', 600 => '#d0600b', 700 => '#ac470d', 800 => '#8b3912', 900 => '#723112', 950 => '#3e1606'],
             ])
             // Estilos de escritorio y, aparte, los de tablet y celular (public/movil).

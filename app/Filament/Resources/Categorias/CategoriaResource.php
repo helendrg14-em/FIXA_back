@@ -36,6 +36,8 @@ class CategoriaResource extends Resource
 
     protected static ?string $navigationLabel = 'Gestionar categorías';
 
+    protected static ?int $navigationSort = 2;
+
     protected static ?string $modelLabel = 'categoría';
 
     protected static ?string $pluralModelLabel = 'categorías';
@@ -66,10 +68,11 @@ class CategoriaResource extends Resource
         return $table
             ->defaultSort('nombre')
             ->columns([
-                TextColumn::make('nombre')->searchable(),
+                TextColumn::make('nombre')->searchable()->extraCellAttributes(['class' => 'fx-m-titulo']),
                 TextColumn::make('unidad.nombre')->label('Unidad responsable'),
-                TextColumn::make('radio_cercania_m')->label('Radio')->suffix(' m'),
-                IconColumn::make('activa')->boolean(),
+                TextColumn::make('radio_cercania_m')->label('Radio')->suffix(' m')->extraCellAttributes(['class' => 'fx-m-etiqueta']),
+                IconColumn::make('activa')->boolean()
+                    ->extraCellAttributes(fn (Categoria $record): array => ['class' => $record->activa ? 'fx-m-oculto' : 'fx-m-etiqueta']),
             ])
             ->recordActions([
                 EditAction::make(),

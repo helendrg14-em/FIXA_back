@@ -63,7 +63,7 @@ class NuevoReporte extends Page
     {
         return [
             Action::make('volverAReportes')->label('Volver a reportes')->icon(Heroicon::OutlinedArrowLeft)
-                ->url(GestionarReportes::getUrl())->color('gray'),
+                ->url(GestionarReportes::getUrl())->color('gray')->extraAttributes(['class' => 'fx-volver']),
         ];
     }
 

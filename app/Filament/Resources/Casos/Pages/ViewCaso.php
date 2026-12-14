@@ -68,6 +68,7 @@ class ViewCaso extends ViewRecord
         return [
             Action::make('volverACasos')->label($etiquetaVolver)
                 ->icon(Heroicon::OutlinedArrowLeft)->outlined()
+                ->extraAttributes(['class' => 'fx-volver'])
                 ->url($urlVolver),
             ...$principales->values()->all(),
             ActionGroup::make($otras->values()->all())->label('Más')->button()->color('gray'),

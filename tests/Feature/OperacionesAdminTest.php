@@ -10,6 +10,7 @@ use App\Filament\Pages\ControlIntervenciones;
 use App\Filament\Pages\GestionarReportes;
 use App\Filament\Pages\NuevoReporte;
 use App\Filament\Resources\Casos\CasoResource;
+use App\Filament\Resources\Casos\Pages\ListCasos;
 use App\Filament\Resources\Casos\Pages\ViewCaso;
 use App\Models\Caso;
 use App\Models\Categoria;
@@ -255,6 +256,34 @@ class OperacionesAdminTest extends TestCase
             ->filterTable('categoria', (string) $luz->id)
             ->assertCanSeeTableRecords([$foco])
             ->assertCanNotSeeTableRecords([$bache]);
+    }
+
+    public function test_desde_un_caso_se_abren_solo_sus_reportes(): void
+    {
+        $this->actingAs($this->usuario());
+        $caso = $this->caso(EstadoCaso::Recibida);
+        $propios = collect(['FX-2026-000401', 'FX-2026-000402', 'FX-2026-000403'])
+            ->map(fn (string $codigo): Reporte => $this->reporte($caso, $codigo, CanalOrigen::AppMovil));
+        $ajeno = $this->reporte($this->caso(EstadoCaso::Recibida), 'FX-2026-000404', CanalOrigen::AppMovil);
+        $url = GestionarReportes::getUrl(['caso' => $caso->id]);
+
+        Livewire::test(ListCasos::class)
+            ->assertTableColumnStateSet('reportes_count', 3, $caso)
+            ->assertSee($url);
+
+        $this->get($url)->assertOk()
+            ->assertSee("Reportes del caso #{$caso->id}")
+            ->assertSee('3 reportes del mismo problema')
+            ->assertSee('Volver a los casos');
+
+        Livewire::withQueryParams(['caso' => $caso->id])->test(GestionarReportes::class)
+            ->assertCanSeeTableRecords($propios)
+            ->assertCanNotSeeTableRecords([$ajeno]);
+
+        // Un número de caso que no existe no deja la pantalla vacía: muestra todos los reportes.
+        Livewire::withQueryParams(['caso' => 'abc'])->test(GestionarReportes::class)
+            ->assertSee('Registrar reporte')
+            ->assertCanSeeTableRecords([...$propios, $ajeno]);
     }
 
     private function caso(EstadoCaso $estado): Caso

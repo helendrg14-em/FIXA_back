@@ -19,5 +19,5 @@
     // Al elegir una sección o tocar Escape, el menú se cierra solo.
     barra.querySelectorAll('.barra-enlaces a').forEach((enlace) => enlace.addEventListener('click', cerrar));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrar(); });
-    window.matchMedia('(min-width: 52.0625rem)').addEventListener('change', cerrar);
+    window.matchMedia('(min-width: 72.0625rem)').addEventListener('change', cerrar);
 })();

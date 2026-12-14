@@ -19,7 +19,7 @@
                 }).addTo(mapa);
                 for (const p of puntos) {
                     const marca = p.apoyo
-                        ? L.circleMarker([p.lat, p.lng], { radius: 7, color: '#ffffff', weight: 2, fillColor: '#17643a', fillOpacity: 0.9 })
+                        ? L.circleMarker([p.lat, p.lng], { radius: 7, color: '#ffffff', weight: 2, fillColor: '#0b5559', fillOpacity: 0.9 })
                         : L.marker([p.lat, p.lng]);
                     marca.bindTooltip(p.codigo + (p.apoyo ? ' · apoyo' : '')).addTo(mapa);
                 }

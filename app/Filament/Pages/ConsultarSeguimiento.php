@@ -25,9 +25,6 @@ class ConsultarSeguimiento extends Page implements HasTable
 
     protected static ?string $slug = 'seguimiento';
 
-    // Sub-opción de «Gestionar casos» en el menú, como en el diagrama de casos de uso.
-    protected static ?string $navigationParentItem = 'Gestionar casos';
-
     protected static ?int $navigationSort = 4;
 
     /** Supervisor y administrador (diagrama de casos de uso); cada uno solo ve los casos que le corresponden. */

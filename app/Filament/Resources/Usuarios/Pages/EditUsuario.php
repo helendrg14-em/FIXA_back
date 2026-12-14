@@ -9,6 +9,8 @@ class EditUsuario extends EditRecord
 {
     protected static string $resource = UsuarioResource::class;
 
+    protected static ?string $title = 'Editar usuario';
+
     protected function mutateFormDataBeforeSave(array $data): array
     {
         return UsuarioResource::limpiarPorPerfil($data, $data['rol'] ?? $this->getRecord()->rol);

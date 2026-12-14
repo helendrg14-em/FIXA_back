@@ -6,6 +6,7 @@ use App\Auth\ServicioAutenticacion;
 use App\Enums\EstadoCaso;
 use App\Enums\Prioridad;
 use App\Enums\TipoUsuario;
+use App\Filament\Pages\GestionarReportes;
 use App\Filament\Resources\Casos\Pages\ListCasos;
 use App\Filament\Resources\Casos\Pages\ViewCaso;
 use App\Models\Caso;
@@ -44,7 +45,7 @@ class CasoResource extends Resource
 
     protected static ?string $pluralModelLabel = 'casos';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 5;
 
     public static function canAccess(): bool
     {
@@ -96,6 +97,8 @@ class CasoResource extends Resource
         $bandejaAdmin = $esAdmin && $table->getLivewire() instanceof ListCasos;
 
         return $table
+            // La bandeja ya cabe en el celular con tres columnas y un botón; apilada sería el triple de larga.
+            ->stackedOnMobile(false)
             // Primero los vencidos y luego los que vencen antes, como la bandeja de la API.
             ->defaultSort(fn (Builder $query): Builder => $query->orderByDesc('vencido')->orderByRaw('fecha_objetivo is null, fecha_objetivo')->orderByDesc('id'))
             ->columns([
@@ -122,7 +125,10 @@ class CasoResource extends Resource
                     ->color(fn (?Prioridad $state): string => match ($state) {
                         Prioridad::Critica => 'danger', Prioridad::Alta => 'warning', default => 'gray',
                     }),
-                TextColumn::make('reportes_count')->label('Reportes')->alignCenter()->hidden($esAdmin)->visibleFrom('md'),
+                // Un caso junta los reportes del mismo problema: se resaltan los que tienen más de uno.
+                TextColumn::make('reportes_count')->label('Reportes')->alignCenter()->sortable()->badge()
+                    ->color(fn (int $state): string => $state > 1 ? 'primary' : 'gray')
+                    ->hidden($esAdmin && ! $bandejaAdmin)->visibleFrom('md'),
                 TextColumn::make('fecha_creacion')->label('Recibido')->since()->sortable()->hidden($esAdmin)
                     ->tooltip(fn (Caso $record): ?string => $record->fecha_creacion?->format('d/m/Y H:i'))->visibleFrom('md'),
                 TextColumn::make('fecha_objetivo')->label('Vence')->date('d/m/Y')->placeholder('—')->sortable()->visibleFrom('md')
@@ -135,12 +141,17 @@ class CasoResource extends Resource
                 Filter::make('vencido')->label('Solo vencidos')->toggle()
                     ->query(fn (Builder $query): Builder => $query->where('vencido', true)),
             ], layout: FiltersLayout::Modal)
-            ->filtersTriggerAction(fn (Action $action): Action => $action->button()->outlined()->label('Filtros'))
             ->filtersFormColumns(['default' => 1, 'sm' => 2])
             ->deferFilters(false)
-            ->recordUrl($bandejaAdmin ? null : fn (Caso $record): string => self::getUrl('view', ['record' => $record]))
+            ->recordUrl(fn (Caso $record): string => $bandejaAdmin
+                ? GestionarReportes::urlDelCaso($record)
+                : self::getUrl('view', ['record' => $record]))
             ->searchPlaceholder('Caso o código FX')
-            ->recordActions($esAdmin ? [] : [
+            ->recordActions($esAdmin ? [
+                Action::make('verReportes')->label('Ver reportes')->icon(Heroicon::OutlinedChatBubbleLeftRight)
+                    ->tooltip('Ver los reportes de este caso')->extraAttributes(['class' => 'fx-caso-consultar'])
+                    ->url(fn (Caso $record): string => GestionarReportes::urlDelCaso($record)),
+            ] : [
                 ViewAction::make()->label('Consultar caso')->icon(Heroicon::OutlinedEye)->tooltip('Consultar caso')
                     ->extraAttributes(['class' => 'fx-caso-consultar']),
             ])
@@ -180,25 +191,26 @@ class CasoResource extends Resource
                         ->hidden(fn (Caso $record): bool => ! $record->requiere_verificacion_campo),
                     TextEntry::make('justificacion_prioridad')->label('Por qué esa prioridad')->columnSpanFull()->hidden($vacio),
                 ]),
-            Grid::make(['default' => 1, 'lg' => 3])->schema([
-                Grid::make(1)->columnSpan(['default' => 1, 'lg' => 2])->schema([
-                    // R08: el supervisor revisa el lugar en el mapa antes de aprobar, rechazar o derivar.
-                    Section::make('Ubicación')->compact()->icon(Heroicon::OutlinedMapPin)
-                        ->extraAttributes(['class' => 'fx-caso-seccion'])
-                        ->schema([ViewEntry::make('ubicacion')->hiddenLabel()->view('panel.caso.mapa')
-                            ->state(fn (Caso $record): array => self::puntosDelCaso($record))]),
-                    Section::make('Trabajo de la cuadrilla')->compact()->icon(Heroicon::OutlinedWrenchScrewdriver)
-                        ->extraAttributes(['class' => 'fx-caso-seccion'])
-                        ->hidden(fn (Caso $record): bool => ! $record->intervenciones()->exists())
-                        ->schema([ViewEntry::make('intervenciones')->hiddenLabel()->view('panel.caso.intervenciones')]),
+            // Izquierda, la información del caso; derecha, el mapa, que sigue a la vista al bajar.
+            Grid::make(['default' => 1, 'lg' => 5])->schema([
+                Grid::make(1)->columnSpan(['default' => 1, 'lg' => 3])->schema([
                     Section::make('Reportes asociados')
                         ->compact()->icon(Heroicon::OutlinedChatBubbleBottomCenterText)
                         ->extraAttributes(['class' => 'fx-caso-seccion'])
                         ->schema([ViewEntry::make('reportes')->hiddenLabel()->view('panel.caso.reportes')]),
+                    Section::make('Trabajo de la cuadrilla')->compact()->icon(Heroicon::OutlinedWrenchScrewdriver)
+                        ->extraAttributes(['class' => 'fx-caso-seccion'])
+                        ->hidden(fn (Caso $record): bool => ! $record->intervenciones()->exists())
+                        ->schema([ViewEntry::make('intervenciones')->hiddenLabel()->view('panel.caso.intervenciones')]),
+                    Section::make('Seguimiento')->id('historial-caso')->compact()->icon(Heroicon::OutlinedClock)
+                        ->extraAttributes(['class' => 'fx-caso-seccion fx-caso-seguimiento'])
+                        ->schema([ViewEntry::make('eventos')->hiddenLabel()->view('panel.caso.historial')]),
                 ]),
-                Section::make('Seguimiento')->id('historial-caso')->compact()->icon(Heroicon::OutlinedClock)->columnSpan(1)
-                    ->extraAttributes(['class' => 'fx-caso-seccion fx-caso-seguimiento'])
-                    ->schema([ViewEntry::make('eventos')->hiddenLabel()->view('panel.caso.historial')]),
+                // R08: el supervisor revisa el lugar en el mapa antes de aprobar, rechazar o derivar.
+                Section::make('Ubicación')->compact()->icon(Heroicon::OutlinedMapPin)->columnSpan(['default' => 1, 'lg' => 2])
+                    ->extraAttributes(['class' => 'fx-caso-seccion fx-caso-ubicacion'])
+                    ->schema([ViewEntry::make('ubicacion')->hiddenLabel()->view('panel.caso.mapa')
+                        ->state(fn (Caso $record): array => self::puntosDelCaso($record))]),
             ]),
         ]);
     }

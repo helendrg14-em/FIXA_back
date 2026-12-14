@@ -6,7 +6,7 @@
     @hasSection('noindex')<meta name="robots" content="noindex">@endif
     <title>@yield('titulo')</title>
     @hasSection('descripcion')<meta name="description" content="@yield('descripcion')">@endif
-    <meta name="theme-color" content="#0b2418">
+    <meta name="theme-color" content="#0b5559">
     @stack('cabeza')
     <link rel="icon" href="{{ recurso('images/fixa-marca.png') }}" type="image/png">
     @include('partes.precarga-fuentes')

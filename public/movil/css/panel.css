@@ -30,7 +30,8 @@
 
 /* Celular */
 @media (max-width: 40rem) {
-    .fx-saludo { padding: 1.5rem 1.25rem; }
+    .fx-saludo { padding: 1.25rem; }
+    .fx-saludo-ciudad { opacity: .3; } /* la catedral queda detrás del texto: más tenue para que se lea */
     .fx-saludo-acciones, .fx-saludo-acciones .fi-btn { width: 100%; }
     .fx-bloque { padding: 1.25rem 1rem; }
     .fx-bloque-cabecera { flex-wrap: wrap; }
@@ -65,4 +66,127 @@
     .fx-cal-nombre, .fx-cal-mas { display: none; }
     .fx-cal-dia-semana { font-size: .6875rem; letter-spacing: .02em; }
     .fx-foto { width: 5.5rem; }
+}
+
+/* ---------- Tablas en tablet (y laptop chica, donde el menú lateral quita ancho) ----------
+   Las acciones de cada fila van una debajo de otra y las celdas, más juntas: todo entra sin deslizar de lado. */
+@media (min-width: 40.01rem) and (max-width: 85rem) {
+    .fi-ta-table > tbody > tr > .fi-ta-cell > .fi-ta-actions { flex-direction: column; align-items: flex-end; gap: 0; }
+    .fi-ta-table > tbody .fi-ta-actions .fi-link { display: inline-flex; align-items: center; min-height: 2.25rem; }
+    .fi-ta-table > tbody .fi-ta-actions .fi-link > .fi-link-label { align-self: center; }
+    .fx-casos-bandeja .fx-caso-consultar > .fi-icon { display: none; }
+    .fi-ta-table :is(.fi-ta-header-cell, .fi-ta-cell:has(> .fi-ta-actions)) { padding-inline: .5rem; }
+    .fi-ta-table .fi-ta-cell .fi-ta-text { padding-inline: .5rem; white-space: normal; }
+    .fi-ta-table .fi-ta-cell .fi-badge { white-space: normal; }
+}
+
+/* ---------- Mapa en tablet y celular: primero el mapa y debajo los totales por categoría ---------- */
+@media (max-width: 64rem) {
+    .fi-page-content:has(> .fx-mapa-marco) { display: flex; flex-direction: column; }
+    .fi-page-content > .fx-mapa-marco { order: 1; }
+    .fi-page-content > .fx-mapa-resumen { order: 2; }
+    .fx-mapa-ciudad { height: max(18rem, calc(100svh - 29rem)); } /* deja ver los totales sin bajar */
+}
+
+/* ---------- Todo el panel en celular ---------- */
+@media (pointer: coarse) {
+    .fi-body { -webkit-tap-highlight-color: transparent; }
+    .fi-body :is(a, button, [role="button"]) { touch-action: manipulation; }
+}
+
+@media (max-width: 40rem) {
+    /* Menos aire entre bloques: el contenido útil aparece sin tener que bajar. */
+    .fi-page-header-main-ctn { row-gap: 1rem; padding-block: 1rem 1.5rem; }
+    .fi-page-content { row-gap: 1rem; }
+
+    .fi-header { gap: .75rem; }
+    .fi-header-heading { font-size: 1.375rem; line-height: 1.2; }
+    .fi-header-subheading { margin-top: .25rem; font-size: .9375rem; line-height: 1.4; }
+    .fx-casos-bandeja .fi-header, .fx-casos-detalle .fi-header { padding: .875rem 1rem; border-radius: 14px; }
+
+    /* Pantallas de detalle: volver, título y «Más» en una fila; las acciones principales, debajo y parejas. */
+    .fi-header:has(.fx-volver) { flex-flow: row wrap; align-items: center; gap: .625rem; }
+    .fi-header:has(.fx-volver) > .fi-header-actions-ctn,
+    .fi-header:has(.fx-volver) > .fi-header-actions-ctn > .fi-ac { display: contents; }
+    .fi-header:has(.fx-volver) > :first-child { order: 1; flex: 1 1 calc(100% - 7rem); min-width: 0; }
+    .fi-header .fx-volver, .fi-header:has(.fx-volver) .fi-dropdown-trigger .fi-btn {
+        width: 2.75rem; height: 2.75rem; padding: 0; gap: 0; font-size: 0; justify-content: center;
+    }
+    .fi-header .fx-volver { order: 0; flex: none; }
+    .fi-header:has(.fx-volver) .fi-dropdown { order: 2; flex: none; }
+    .fi-header:has(.fx-volver) .fi-btn:not(.fx-volver):not(.fi-dropdown .fi-btn) {
+        order: 3; flex: 1 1 calc(50% - .3125rem); min-height: 2.75rem; padding-inline: .5rem; font-size: .875rem; white-space: nowrap;
+    }
+    .fi-header:has(.fx-volver) .fi-btn:not(.fx-volver):not(.fi-dropdown .fi-btn) > .fi-icon { display: none; }
+    /* Título corto y un solo botón («Crear cuenta»): entran en la misma fila. */
+    .fi-header:not(.fi-header-has-subheading, :has(.fx-volver)) { flex-direction: row; align-items: center; justify-content: space-between; }
+
+    /* Tablas en celular: cada fila es un renglón de lista. Arriba el título, debajo los datos seguidos y a la
+       derecha las acciones como íconos. Las columnas se marcan con extraCellAttributes / extraAttributes:
+       fx-m-titulo, fx-m-insignia (junto al título), fx-m-parrafo (a todo lo ancho), fx-m-etiqueta (conserva
+       su nombre), fx-m-oculto y, en los botones, fx-m-boton (con texto, debajo de los datos). */
+    .fi-ta-table-stacked-on-mobile > thead { display: none; }
+    .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row {
+        position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .125rem .625rem;
+        padding: .75rem 6.25rem .75rem 1rem;
+    }
+    .dark .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row + .fi-ta-row { border-top: 1px solid var(--fx-linea); }
+    .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row::before { content: ''; order: 2; flex: 0 0 100%; height: 0; } /* salto de línea bajo el título */
+    .fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell:has(> .fi-ta-cell-label) {
+        order: 3; display: flex; align-items: center; gap: .3rem; width: auto; max-width: 100%; min-width: 0; padding: 0;
+        color: var(--fx-tinta-2); font-size: .875rem; line-height: 1.45; overflow-wrap: anywhere;
+    }
+    .fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell > .fi-ta-cell-label { display: none; }
+    .fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell > .fi-ta-cell-content { min-width: 0; padding: 0; }
+    .fi-ta-table-stacked-on-mobile > tbody .fi-ta-cell-content :is(.fi-ta-text, .fi-ta-text-item, .fi-ta-text-description, .fi-ta-placeholder) {
+        padding: 0; font-size: inherit; line-height: inherit; color: inherit; white-space: normal;
+    }
+    .fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell.fx-m-etiqueta > .fi-ta-cell-label { display: block; padding: 0; font-size: inherit; font-weight: 400; color: inherit; }
+    .fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell.fx-m-titulo { order: 0; align-self: flex-start; color: var(--fx-tinta); font-size: 1rem; font-weight: 700; }
+    .fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell.fx-m-titulo > .fi-ta-cell-label { font-weight: 700; }
+    .fi-ta-table-stacked-on-mobile > tbody .fx-m-titulo .fi-ta-text-item { font-weight: 700; }
+    .fi-ta-table-stacked-on-mobile > tbody .fx-m-titulo .fi-ta-text-description { font-size: .8125rem; font-weight: 400; color: var(--fx-tinta-2); }
+    .fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell.fx-m-insignia { order: 1; }
+    .fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell.fx-m-parrafo { order: 2; flex: 0 0 100%; color: var(--fx-tinta); }
+    .fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell.fx-m-oculto { display: none; }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell:has(> .fi-ta-actions) { order: 4; position: absolute; inset-block: 0; right: .5rem; display: flex; align-items: center; width: auto; padding: 0; }
+    .fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell > .fi-ta-actions { flex-wrap: nowrap; justify-content: flex-start; align-items: center; gap: 0; margin: 0; padding: 0; }
+    .fi-ta-table-stacked-on-mobile > tbody .fi-ta-actions :is(.fi-link, .fi-icon-btn) {
+        display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; margin: 0; padding: 0; border-radius: 10px;
+    }
+    .fi-ta-table-stacked-on-mobile > tbody .fi-ta-actions .fi-link:not(.fx-m-boton) > .fi-link-label {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+    }
+    .fi-ta-table-stacked-on-mobile > tbody .fi-ta-actions .fi-link > .fi-icon { width: 1.25rem; height: 1.25rem; }
+    .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row:has(.fx-m-boton) { padding-right: 1rem; }
+    .fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell:has(.fx-m-boton) { position: static; flex: 0 0 100%; padding-top: .5rem; }
+    .fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell > .fi-ta-actions:has(.fx-m-boton) { gap: .5rem; }
+    .fi-ta-table-stacked-on-mobile > tbody .fi-ta-actions:has(.fx-m-boton) .fi-link { background: var(--fx-papel-2); }
+    .fi-ta-table-stacked-on-mobile > tbody .fi-ta-actions .fi-link.fx-m-boton { width: auto; padding-inline: .875rem; }
+    .fi-ta-table-stacked-on-mobile > tbody .fi-ta-actions .fi-link > .fi-link-label { align-self: center; }
+
+    .fi-ta-ctn .fi-ta-header-toolbar { padding-block: .625rem; }
+    .fi-ta-header-toolbar > .fi-ta-actions:not(:has(*)) { display: none; }
+    .fi-ta-header-toolbar > :last-child, .fi-ta-header-toolbar .fi-ta-search-field { flex: 1 1 auto; }
+    .fi-ta-ctn .fi-ta-filters-above-content-ctn { padding-block: .75rem; }
+    .fi-ta-filters-above-content-ctn .fi-ta-filters-header { display: none; } /* cada filtro se limpia con su propia X */
+
+    /* Mapa: la categoría se elige tocando su tarjeta, así que su lista desplegable sobra en esta medida. */
+    .fx-mapa-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+    .fx-mapa-filtro-categoria { display: none; }
+    .fx-mapa-filtro-fecha { flex-direction: column; align-items: stretch; }
+    .fx-mapa-filtro-fecha .fi-input-wrp-prefix { padding: .375rem .75rem 0; border: 0; }
+    .fx-mapa-filtro-fecha .fi-input-wrp-label { font-size: .75rem; line-height: 1; }
+    .fx-mapa-filtro-fecha .fi-input { padding: .125rem .75rem .375rem; min-height: 0; }
+    .fx-mapa-ciudad { height: max(18rem, calc(100svh - 25.5rem)); }
+    .fx-mapa-resumen { gap: .5rem; }
+    .fx-mapa-cat { height: 100%; padding: .625rem; display: flex; flex-direction: column; }
+    .fx-mapa-cat-nombre { display: block; font-size: .8125rem; line-height: 1.25; }
+    .fx-mapa-cat-punto { display: inline-block; width: .625rem; height: .625rem; margin: 0 .375rem 0 .125rem; }
+    .fx-mapa-cat-cifra { margin-top: auto; padding-top: .25rem; font-size: 1.375rem; }
+    .fx-mapa-cat-cifra small { display: block; font-size: .75rem; }
+    .fx-mapa-cat-detalle { font-size: .75rem; line-height: 1.35; }
+    .fx-mapa-cat-detalle > span { display: block; }
+    .fx-mapa-cat-detalle > span + span::before { content: none; }
 }

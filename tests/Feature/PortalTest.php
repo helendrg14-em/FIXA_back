@@ -13,6 +13,7 @@ class PortalTest extends TestCase
             ->assertSee('Fallas de alumbrado público')
             ->assertSee('Microbasurales y residuos')
             ->assertSee('CRE')
+            ->assertSee('Sobre nosotros')
             ->assertSee('No es un canal oficial');
     }
 

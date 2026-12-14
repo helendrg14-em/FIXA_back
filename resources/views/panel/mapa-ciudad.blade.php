@@ -15,7 +15,7 @@
 
         {{-- La clave cambia con la categoría: si se elige desde una tarjeta, el selector se vuelve a
              dibujar con la opción correcta en vez de quedarse con la anterior. --}}
-        <x-filament::input.wrapper wire:key="filtro-categoria-{{ $categoria ?: 'todas' }}">
+        <x-filament::input.wrapper class="fx-mapa-filtro-categoria" wire:key="filtro-categoria-{{ $categoria ?: 'todas' }}">
             <x-filament::input.select wire:model.live="categoria" aria-label="Categoría">
                 <option value="" @selected(blank($categoria))>Todas las categorías</option>
                 @foreach ($categorias as $cat)
@@ -32,10 +32,10 @@
                 @endforeach
             </x-filament::input.select>
         </x-filament::input.wrapper>
-        <x-filament::input.wrapper prefix="Desde">
+        <x-filament::input.wrapper prefix="Desde" class="fx-mapa-filtro-fecha">
             <x-filament::input type="date" wire:model.live="desde" aria-label="Recibidos desde" />
         </x-filament::input.wrapper>
-        <x-filament::input.wrapper prefix="Hasta">
+        <x-filament::input.wrapper prefix="Hasta" class="fx-mapa-filtro-fecha">
             <x-filament::input type="date" wire:model.live="hasta" aria-label="Recibidos hasta" />
         </x-filament::input.wrapper>
     </div>
@@ -44,21 +44,27 @@
          Al tocarla se filtra esa categoría; al tocarla otra vez se vuelven a ver todas. --}}
     <ul class="fx-mapa-resumen" aria-label="Totales por categoría">
         @foreach ($categorias as $cat)
-            @php $elegida = (string) $categoria === (string) $cat->id; @endphp
+            @php
+                $elegida = (string) $categoria === (string) $cat->id;
+                $pendientes = (int) ($resumen[$cat->id]->pendientes ?? 0);
+                $recibidos = (int) ($resumen[$cat->id]->recibidos ?? 0);
+                $cerrados = (int) ($resumen[$cat->id]->cerrados ?? 0);
+            @endphp
             <li>
                 <button type="button" @class(['fx-mapa-cat', 'fx-mapa-cat-activa' => $elegida])
                     wire:click="$set('categoria', @js($elegida ? '' : (string) $cat->id))"
                     aria-pressed="{{ $elegida ? 'true' : 'false' }}"
                     style="--fx-cat: {{ $colores[$cat->codigo?->value] ?? '#677a64' }}">
                     <span class="fx-mapa-cat-nombre"><span class="fx-mapa-cat-punto"></span>{{ $cat->nombre }}</span>
-                    <span class="fx-mapa-cat-cifra">{{ (int) ($resumen[$cat->id]->pendientes ?? 0) }} <small>pendientes</small></span>
-                    <span class="fx-mapa-cat-detalle">{{ (int) ($resumen[$cat->id]->recibidos ?? 0) }} recibidos · {{ (int) ($resumen[$cat->id]->cerrados ?? 0) }} cerrados</span>
+                    <span class="fx-mapa-cat-cifra">{{ $pendientes }} <small>{{ $pendientes === 1 ? 'pendiente' : 'pendientes' }}</small></span>
+                    <span class="fx-mapa-cat-detalle"><span>{{ $recibidos }} {{ $recibidos === 1 ? 'recibido' : 'recibidos' }}</span> <span>{{ $cerrados }} {{ $cerrados === 1 ? 'cerrado' : 'cerrados' }}</span></span>
                 </button>
             </li>
         @endforeach
     </ul>
 
     <div
+        class="fx-mapa-marco"
         wire:ignore
         x-data="{
             mapa: null,
