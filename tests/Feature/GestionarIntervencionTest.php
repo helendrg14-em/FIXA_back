@@ -149,11 +149,11 @@ class GestionarIntervencionTest extends TestCase
 
         $this->actingAs($this->usuario());
         $this->get('/admin')->assertOk()
-            ->assertSee('Gestionar usuarios')
-            ->assertSee('Gestionar categorías')
-            ->assertSee('Gestionar casos')
-            ->assertSee('Ver mapa')
-            ->assertSee('Gestionar reportes')
+            // Mismo orden que el diagrama de casos de uso.
+            ->assertSeeInOrder([
+                'Gestionar usuarios', 'Gestionar categorías', 'Gestionar reportes', 'Consultar seguimiento',
+                'Gestionar casos', 'Ver mapa', 'Gestionar intervención', 'Revisiones',
+            ])
             ->assertSee('Cerrar sesión');
     }
 
@@ -174,16 +174,16 @@ class GestionarIntervencionTest extends TestCase
             ->assertCanNotSeeTableRecords([$this->programado])
             ->assertDontSee('Consultar caso')
             ->assertDontSee(CasoResource::getUrl('view', ['record' => $this->enAtencion]))
-            ->assertTableColumnHidden('reportes_count')
+            ->assertTableColumnVisible('reportes_count')
             ->assertTableColumnHidden('fecha_creacion');
     }
 
-    public function test_el_supervisor_consulta_el_seguimiento_debajo_de_gestionar_casos(): void
+    public function test_el_supervisor_consulta_el_seguimiento_antes_de_gestionar_casos(): void
     {
         $this->actingAs($this->usuario(TipoUsuario::Supervisor, ['unidad_id' => $this->enAtencion->unidad_id]));
 
         $this->assertTrue(ConsultarSeguimiento::canAccess());
-        $this->get('/admin')->assertOk()->assertSeeInOrder(['Gestionar casos', 'Consultar seguimiento']);
+        $this->get('/admin')->assertOk()->assertSeeInOrder(['Consultar seguimiento', 'Gestionar casos']);
 
         Livewire::test(ConsultarSeguimiento::class)
             ->searchTable('fx-2026-00000'.$this->enAtencion->id)

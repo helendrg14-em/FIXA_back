@@ -35,7 +35,7 @@
                             </span>
                         </span>
                         <span class="fx-fila-meta">
-                            <span @class(['fx-chip', 'fx-chip-lima' => $caso->estado === EstadoCaso::EnAtencion])>{{ $caso->estado->getLabel() }}</span>
+                            <span @class(['fx-chip', 'fx-chip-sol' => $caso->estado === EstadoCaso::EnAtencion])>{{ $caso->estado->getLabel() }}</span>
                         </span>
                     </div>
                 @empty

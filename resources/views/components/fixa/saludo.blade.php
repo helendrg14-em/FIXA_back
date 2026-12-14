@@ -7,7 +7,7 @@
     <div class="fx-saludo-texto">
         <h1>{{ $saludo }}, {{ $nombre }}</h1>
         <p class="fx-saludo-linea">
-            <span class="fx-chip fx-chip-lima">{{ $perfil }}</span>
+            <span class="fx-chip fx-chip-sol">{{ $perfil }}</span>
             @if ($detalle)
                 <span>{{ $detalle }}</span>
                 <span class="fx-saludo-punto" aria-hidden="true"></span>

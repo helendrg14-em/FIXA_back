@@ -8,4 +8,6 @@ use Filament\Resources\Pages\EditRecord;
 class EditCategoria extends EditRecord
 {
     protected static string $resource = CategoriaResource::class;
+
+    protected static ?string $title = 'Editar categoría';
 }

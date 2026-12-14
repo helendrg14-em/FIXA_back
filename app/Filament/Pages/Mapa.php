@@ -32,7 +32,7 @@ class Mapa extends Page
 
     protected static ?string $title = 'Mapa de reportes';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 6;
 
     protected string $view = 'panel.mapa-ciudad';
 

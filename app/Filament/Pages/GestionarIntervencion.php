@@ -55,7 +55,7 @@ class GestionarIntervencion extends Page implements HasTable
 
     protected static ?string $slug = 'intervenciones';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 7;
 
     public static function canAccess(): bool
     {

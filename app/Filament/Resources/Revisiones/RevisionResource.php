@@ -36,7 +36,9 @@ class RevisionResource extends Resource
 
     protected static ?string $pluralModelLabel = 'solicitudes de revisión';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?string $breadcrumb = 'Solicitudes de revisión';
+
+    protected static ?int $navigationSort = 8;
 
     public static function canAccess(): bool
     {
@@ -69,13 +71,13 @@ class RevisionResource extends Resource
         return $table
             ->defaultSort('fecha_solicitud')
             ->columns([
-                TextColumn::make('reporte.caso_id')->label('Caso')->prefix('#')
+                TextColumn::make('reporte.caso_id')->label('Caso')->prefix('#')->extraCellAttributes(['class' => 'fx-m-titulo fx-m-etiqueta'])
                     ->url(fn (SolicitudRevision $record): string => CasoResource::getUrl('view', ['record' => $record->reporte->caso_id])),
                 TextColumn::make('reporte.codigo')->label('Código del vecino'),
-                TextColumn::make('reporte.caso.categoria.nombre')->label('Categoría'),
-                TextColumn::make('motivo')->label('Lo que dice el vecino')->wrap()->limit(160),
+                TextColumn::make('reporte.caso.categoria.nombre')->label('Categoría')->wrap()->visibleFrom('xl'),
+                TextColumn::make('motivo')->label('Lo que dice el vecino')->wrap()->limit(160)->extraCellAttributes(['class' => 'fx-m-parrafo']),
                 TextColumn::make('fecha_solicitud')->label('Pedida')->dateTime('d/m/Y H:i')->sortable(),
-                TextColumn::make('estado')->badge()
+                TextColumn::make('estado')->badge()->visibleFrom('xl')->extraCellAttributes(['class' => 'fx-m-insignia'])
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'pendiente' => 'Pendiente', 'aprobada' => 'Caso reabierto', 'rechazada' => 'No aceptada', default => $state
                     })
@@ -90,6 +92,7 @@ class RevisionResource extends Resource
             ])
             ->recordActions([
                 Action::make('reabrir')->label('Reabrir el caso')->icon(Heroicon::OutlinedArrowPath)->color('warning')
+                    ->extraAttributes(['class' => 'fx-m-boton'])
                     ->visible(fn (SolicitudRevision $record): bool => $record->estado === 'pendiente')
                     ->requiresConfirmation()
                     ->modalDescription('El caso vuelve a «Asignada» para programar otra vez el trabajo. El historial se conserva.')
@@ -98,6 +101,7 @@ class RevisionResource extends Resource
                         fn (ClienteFixaApi $api) => $api->resolverRevision($record->id, true, $data['respuesta'] ?? null),
                         'Caso reabierto.')),
                 Action::make('noAceptar')->label('No aceptar')->icon(Heroicon::OutlinedXMark)->color('gray')
+                    ->extraAttributes(['class' => 'fx-m-boton'])
                     ->visible(fn (SolicitudRevision $record): bool => $record->estado === 'pendiente')
                     ->modalDescription('El caso sigue cerrado. Explica al vecino por qué.')
                     ->schema([Textarea::make('respuesta')->label('Respuesta para el vecino')->required()->maxLength(1000)])

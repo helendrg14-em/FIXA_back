@@ -7,7 +7,9 @@ use App\Enums\EstadoCaso;
 use App\Filament\Resources\Casos\CasoResource;
 use App\Models\Caso;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\View;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -37,7 +39,7 @@ class ListCasos extends ListRecords
     public function getSubheading(): ?string
     {
         return ServicioAutenticacion::getInstance()->esAdministrador()
-            ? 'Estado, prioridad y plazos de los casos de todas las unidades.'
+            ? 'Cada caso junta los reportes de vecinos sobre el mismo problema. Ábrelo para ver sus reportes.'
             : 'Revisa y gestiona los casos de tu unidad.';
     }
 
@@ -65,6 +67,12 @@ class ListCasos extends ListRecords
         }
 
         return $tabs;
+    }
+
+    /** Las mismas pestañas, con flechas a los lados cuando no entran todas en la pantalla. */
+    public function getTabsContentComponent(): Component
+    {
+        return View::make('panel.pestanas')->schema([parent::getTabsContentComponent()]);
     }
 
     public function getDefaultActiveTab(): string|int|null

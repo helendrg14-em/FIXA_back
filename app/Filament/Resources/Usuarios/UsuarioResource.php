@@ -39,6 +39,10 @@ class UsuarioResource extends Resource
 
     protected static ?string $navigationLabel = 'Gestionar usuarios';
 
+    // El menú sigue el orden del diagrama de casos de uso: usuarios, categorías, reportes,
+    // seguimiento, casos, mapa e intervención; «Revisiones» va al final.
+    protected static ?int $navigationSort = 1;
+
     protected static ?string $modelLabel = 'usuario';
 
     protected static ?string $pluralModelLabel = 'usuarios';
@@ -79,15 +83,19 @@ class UsuarioResource extends Resource
         return $table
             ->defaultSort('apellidos')
             ->columns([
-                TextColumn::make('nombre')->label('Nombre')
+                TextColumn::make('nombre')->label('Nombre')->extraCellAttributes(['class' => 'fx-m-titulo'])
                     ->state(fn (User $record): string => $record->getFilamentName())
                     ->searchable(['nombres', 'apellidos']),
                 TextColumn::make('correo')->searchable(),
                 TextColumn::make('rol')->label('Perfil')->badge()->color('primary'),
-                TextColumn::make('unidad.sigla')->label('Unidad')->placeholder('Sin unidad'),
-                TextColumn::make('estado_contrasena')->label('Contraseña')
-                    ->state(fn (User $record): string => $record->debe_registrar_password ? 'Pendiente' : 'Creada'),
-                IconColumn::make('activo')->boolean(),
+                TextColumn::make('unidad.sigla')->label('Unidad')->placeholder('Sin unidad')->visibleFrom('xl')
+                    ->extraCellAttributes(fn (User $record): array => ['class' => $record->unidad_id ? '' : 'fx-m-oculto']),
+                TextColumn::make('estado_contrasena')->label('Contraseña')->visibleFrom('xl')
+                    ->state(fn (User $record): string => $record->debe_registrar_password ? 'Pendiente' : 'Creada')
+                    // En celular solo aparece lo que sale de lo normal: contraseña pendiente o cuenta inactiva.
+                    ->extraCellAttributes(fn (User $record): array => ['class' => $record->debe_registrar_password ? 'fx-m-etiqueta' : 'fx-m-oculto']),
+                IconColumn::make('activo')->boolean()
+                    ->extraCellAttributes(fn (User $record): array => ['class' => $record->activo ? 'fx-m-oculto' : 'fx-m-etiqueta']),
             ])
             ->filters([
                 SelectFilter::make('rol')->label('Perfil')->options(self::perfiles()),

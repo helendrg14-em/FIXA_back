@@ -7,7 +7,7 @@
 <x-filament-widgets::widget class="fx-inicio">
     <x-fixa.saludo :saludo="$saludo" :nombre="$usuario->nombres" perfil="Administrador" :fecha="$fecha">
         <x-slot:acciones>
-            <x-filament::button tag="a" :href="$urlNuevoUsuario" :icon="Heroicon::OutlinedUserPlus" size="lg" class="fx-boton-lima">
+            <x-filament::button tag="a" :href="$urlNuevoUsuario" :icon="Heroicon::OutlinedUserPlus" size="lg" class="fx-boton-sol">
                 Crear cuenta
             </x-filament::button>
         </x-slot:acciones>
