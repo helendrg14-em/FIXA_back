@@ -116,9 +116,10 @@ a, button { touch-action: manipulation; }
 }
 
 /* ---------- Barra ---------- */
+/* Ocupa todo el ancho: logo a la izquierda, enlaces al centro e «Iniciar sesión» en el borde derecho. */
 .barra {
     position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 1rem;
-    min-height: 4.5rem; padding: .75rem var(--margen); background: var(--fondo); transition: box-shadow .2s ease;
+    min-height: 4.5rem; padding: .75rem clamp(1.25rem, 2.5vw, 2.5rem); background: var(--fondo); transition: box-shadow .2s ease;
 }
 .barra-fija { box-shadow: 0 1px 0 var(--linea); }
 .marca { flex: none; display: inline-flex; min-height: 44px; align-items: center; }

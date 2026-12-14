@@ -4,7 +4,7 @@
 /* Los seis enlaces no entran en una pantalla de menos de 1150 px. */
 @media (max-width: 72rem) {
     /* Los enlaces pasan a un menú desplegable (public/movil/js/menu.js). */
-    .barra { gap: .5rem; min-height: 4rem; padding-block: .5rem; }
+    .barra { gap: .5rem; min-height: 4rem; padding: .5rem var(--margen); }
     .barra .tema { order: 1; margin-left: auto; }
     .barra-menu {
         display: inline-grid; place-items: center; order: 2; width: 2.75rem; height: 2.75rem;
