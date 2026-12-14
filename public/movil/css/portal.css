@@ -1,45 +1,47 @@
 /* FIXA, portal y páginas de cuenta: ajustes para tablet y celular.
    Se carga después de public/css/fixa-portal.css (layouts/publico.blade.php). */
 
-/* Laptop angosta: el lema de la franja cede espacio. */
-@media (max-width: 75rem) {
-    .franja .franja-lema { display: none; }
-    /* El pie pasa la marca arriba y deja las tres columnas de enlaces debajo. */
-    .pie-columnas { grid-template-columns: repeat(3, auto); }
-    .pie-marca { grid-column: 1 / -1; }
+/* Los seis enlaces no entran en una pantalla de menos de 1150 px. */
+@media (max-width: 72rem) {
+    /* Los enlaces pasan a un menú desplegable (public/movil/js/menu.js). */
+    .barra { gap: .5rem; min-height: 4rem; padding-block: .5rem; }
+    .barra .tema { order: 1; margin-left: auto; }
+    .barra-menu {
+        display: inline-grid; place-items: center; order: 2; width: 2.75rem; height: 2.75rem;
+        border: 0; border-radius: 50%; background: var(--niebla); color: var(--tinta); cursor: pointer;
+    }
+    .barra-menu .fx-icono { width: 1.4rem; height: 1.4rem; }
+    .barra-menu .cerrar, .barra-abierta .barra-menu .abrir { display: none; }
+    .barra-abierta .barra-menu .cerrar { display: block; }
+    .barra-enlaces {
+        position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0;
+        padding: .25rem var(--margen) 1.25rem; background: var(--fondo); box-shadow: 0 1px 0 var(--linea), 0 24px 30px -20px rgba(6, 42, 48, .35);
+        visibility: hidden; opacity: 0; transform: translateY(-8px);
+        transition: opacity .2s ease, transform .25s var(--salida), visibility 0s linear .25s;
+    }
+    .barra-enlaces::before { display: none; }
+    .barra-abierta .barra-enlaces { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+    .barra-enlaces .barra-enlace { min-height: 3.25rem; font-size: 1.125rem; border-bottom: 1px solid var(--linea); }
+    .barra-enlaces .boton { margin: 1rem 0 0; }
 }
 
-/* Tablet */
+/* Tablet y celular */
 @media (max-width: 62rem) {
-    .portada { grid-template-columns: 1fr; min-height: 0; }
-    .portada-texto { padding: 2.75rem var(--margen) 2.25rem; max-width: 44rem; }
-    .portada-visual { min-height: 28rem; }
-    /* La diagonal pasa arriba: la foto entra en cuña desde la izquierda. */
-    .portada-foto { clip-path: polygon(0 10%, 100% 0, 100% 100%, 0 100%); }
-    .franja-diagonal-sol { clip-path: polygon(0 6%, 100% -4%, 100% 0, 0 10%); background: var(--crema); }
-    .franja-diagonal-hoja { clip-path: polygon(0 2%, 100% -8%, 100% -4%, 0 6%); background: var(--brote); }
-    [data-tema="oscuro"] .franja-diagonal-hoja { background: var(--brote); }
+    /* Portada: el texto arriba y el plano debajo, a todo el ancho, con la ficha montada sobre su borde. */
+    .portada { display: block; min-height: 0; overflow: visible; }
+    .portada-texto { padding-block: 2rem 2.25rem; }
+    .portada-mapa { position: relative; inset: auto; }
+    .recorte { position: relative; inset: auto; height: clamp(21rem, 62vw, 30rem); -webkit-mask-image: none; mask-image: none; }
+    .lienzo { top: 46%; }
+    .ficha { position: relative; right: auto; bottom: auto; width: auto; max-width: 32rem; margin: -3.5rem auto 3rem; }
 
-    .accesos { grid-template-columns: 1fr; }
-    .categorias { grid-template-columns: 1fr; padding: .5rem 0; }
-    .categoria { padding: 1.25rem clamp(1.25rem, 4vw, 2rem); }
-    .categoria + .categoria { border-left: 0; border-top: 1px solid var(--menta-2); }
-
-    .pasos { grid-template-columns: 1fr; gap: 1.75rem; }
-    .pasos::before {
-        top: .5rem; bottom: .5rem; left: calc(1.5rem - 1.5px); right: auto; width: 3px; height: auto;
-        background: linear-gradient(180deg, var(--hoja-viva), var(--brote) 60%, var(--sol));
-    }
-    .pasos li { padding-left: 4.5rem; }
-    .pasos li::before { position: absolute; left: 0; top: 0; margin: 0; }
-    /* En vertical, la avenida se traza de arriba hacia abajo. */
-    .pasos-anima::before { transform-origin: center top; scale: 1 0; }
-    .pasos-anima.en-vista::before { scale: 1 1; }
-
-    .otros { grid-template-columns: 1fr; }
-    .pie { padding-top: 3rem; }
+    .municipio-interior { grid-template-columns: 1fr; grid-template-rows: none; }
+    .ventana { grid-column: 1; grid-row: auto; }
+    .otros { grid-template-columns: 1fr; align-items: start; }
+    .nosotros { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+    .nosotros-imagen { min-height: 0; }
     .pie-columnas { grid-template-columns: 1fr 1fr; gap: 2rem 1.5rem; }
-    .pie-credito { flex-direction: column; }
+    .pie-marca { grid-column: 1 / -1; }
 
     /* La tarjeta se apila: el panel verde queda arriba como encabezado corto. */
     .acceso { padding-left: 1rem; padding-right: 1rem; }
@@ -52,61 +54,92 @@
     .acceso-pagina { place-items: start center; padding: 1.75rem 1.25rem 2rem; }
 }
 
-/* Barra en celular y tablet chica: los enlaces pasan a un menú desplegable (public/movil/js/menu.js). */
-@media (max-width: 52rem) {
-    .marca { border-right: 0; padding-right: 0; }
-    .barra-menu {
-        display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-left: auto;
-        border: 0; border-radius: 12px; background: var(--menta); color: var(--bosque); cursor: pointer;
+/* Los pasos se recorren de lado: siempre asoma el siguiente teléfono. */
+@media (max-width: 60rem) {
+    .como-pasos {
+        grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 11.25rem; gap: 1.5rem;
+        overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--lado); overscroll-behavior-x: contain;
+        position: relative; scrollbar-width: none;
     }
-    .barra-menu .fx-icono { width: 1.4rem; height: 1.4rem; }
-    .barra-menu .cerrar, .barra-abierta .barra-menu .abrir { display: none; }
-    .barra-abierta .barra-menu .cerrar { display: block; }
-
-    .barra-enlaces {
-        position: absolute; top: 100%; left: 0; right: 0;
-        flex-direction: column; align-items: stretch; gap: .25rem;
-        padding: .5rem var(--margen) 1.25rem;
-        background: var(--blanco); box-shadow: 0 1px 0 var(--linea), 0 24px 30px -20px rgba(11, 36, 24, .35);
-        visibility: hidden; opacity: 0; transform: translateY(-8px);
-        transition: opacity .2s ease, transform .25s var(--salida), visibility 0s linear .25s;
+    .como-pasos::-webkit-scrollbar { display: none; }
+    .como-mover { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1rem; }
+    .como-mover button {
+        display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%;
+        background: #fff; color: var(--petroleo); cursor: pointer; transition: transform .15s var(--salida), opacity .15s ease;
     }
-    .barra-abierta { box-shadow: 0 1px 0 var(--linea); }
-    .barra-abierta .barra-enlaces { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
-    .barra-enlaces .barra-enlace { padding: .5rem 0; font-size: 1.125rem; border-bottom: 1px solid var(--papel-2); }
-    .barra-enlace::after { display: none; }
-    .barra-enlace[aria-current="page"] { color: var(--hoja); }
-    .barra-enlaces .boton { margin: .75rem 0 0; }
-    .tema { margin-left: .5rem; }
-
-    [data-tema="oscuro"] .barra-menu { background: var(--noche-chip); color: var(--lima); }
-    [data-tema="oscuro"] .barra-enlaces { background: var(--noche); box-shadow: 0 1px 0 var(--noche-linea), 0 24px 30px -20px rgba(0, 0, 0, .7); }
-    [data-tema="oscuro"] .barra-abierta { box-shadow: 0 1px 0 var(--noche-linea); }
-    [data-tema="oscuro"] .barra-enlaces .barra-enlace { border-bottom-color: var(--noche-linea); }
-    [data-tema="oscuro"] .barra-enlace[aria-current="page"] { color: var(--lima); }
+    .como-mover button:first-child .fx-icono { transform: scaleX(-1); }
+    .como-mover button:active { transform: scale(.94); }
+    .como-mover button:disabled { background: rgba(255, 255, 255, .14); color: #fff; opacity: .55; cursor: default; }
+    .como-puntos { display: flex; gap: .5rem; }
+    .como-puntos i { width: .5rem; height: .5rem; border-radius: 1rem; background: rgba(255, 255, 255, .35); transition: width .2s var(--salida), background-color .2s ease; }
+    .como-puntos [hidden] { display: none; }
+    .como-puntos .actual { width: 1.5rem; background: #fff; }
+    .como-pasos > li { scroll-snap-align: start; }
+    .como-despues::before { display: none; }
 }
 
-/* Celular */
+@media (max-width: 52rem) {
+    .categorias { grid-template-columns: 1fr; gap: .625rem; }
+    .categoria { padding: .8rem .9rem; }
+}
+
+/* Celular: letra y espacios a la medida de la pantalla, para que cada apartado entre de un vistazo. */
 @media (max-width: 40rem) {
-    .franja { font-size: .875rem; }
-    .franja-portal strong { font-weight: 700; }
-    .franja .franja-lugar { display: none; }
+    body { line-height: 1.45; }
+    h2 { font-size: 1.5rem; }
+    h3 { font-size: 1.0625rem; }
+    .seccion { padding-block: 2rem; }
+    .seccion-cabecera p, .como-cabecera p, .cierre p { margin-top: .3rem; }
 
-    .portada h1 { font-size: 2.6rem; }
-    .portada-acciones .boton { flex: 1 1 100%; }
-    /* La foto arriba y el ejemplo de seguimiento debajo, apenas montado sobre su borde. */
-    .portada-visual { min-height: 0; }
-    .portada-foto, .franja-diagonal { bottom: auto; height: 21rem; }
-    .seguimiento { position: relative; right: auto; bottom: auto; width: min(15rem, 100%); margin: 18.5rem var(--margen) 0 auto; }
+    .portada-texto { padding-block: 1rem 1.25rem; }
+    .portada h1 { max-width: none; font-size: clamp(1.75rem, 8.6vw, 2.375rem); }
+    .portada-texto p { margin: .7rem 0 1rem; font-size: 1rem; }
+    .portada-acciones { flex-direction: column; gap: 0; }
+    .portada-acciones .boton-contorno { min-height: 2.75rem; background: none; box-shadow: none; color: var(--enlace); text-decoration: underline; }
+    .recorte { height: 17rem; }
+    .pin { scale: .85; }
+    .pin[aria-pressed="true"] { transform: scale(1.3); }
+    .ficha { margin: -3rem 1rem 0; padding: .8rem .95rem .7rem; }
+    .ficha-titulo { font-size: 1rem; }
+    .ficha-pasos { margin: .55rem 0 .4rem; }
 
-    .acceso-rapido { grid-template-columns: auto minmax(0, 1fr); padding: 1.15rem; }
-    .acceso-rapido-flecha { display: none; }
-    .categoria dd { padding-left: 0; }
-    .entidades li { grid-template-columns: 1fr; }
+    .como, .nosotros, .cierre { margin-inline: 1rem; border-radius: 1.25rem; }
+    .como { --lado: 1.1rem; margin-block: 1.25rem 2rem; padding-block: 1.25rem 1rem; }
+    .como-pasos { grid-auto-columns: min((100% - 1.1rem) / 2, 10.5rem); gap: 1.1rem; margin-top: 1rem; }
+    .como-pasos h3 { margin-top: .7rem; font-size: .9375rem; }
+    /* El teléfono y su título ya explican el paso. */
+    .como-cabecera p, .como-pasos > li > p { display: none; }
 
-    .descarga { flex-direction: column; align-items: flex-start; margin-inline: var(--margen); }
-    .descarga .boton { width: 100%; }
-    .descarga-marca { position: absolute; z-index: -1; right: -2rem; top: 1rem; width: 8rem; opacity: .25; }
+    .categorias { margin-top: 1rem; }
+    .municipio-interior { gap: 1rem; }
+    .equipo li { padding: .6rem 0; }
+    .otros { gap: .75rem; }
+    .entidades li { grid-template-columns: 1fr; gap: 0; padding: .55rem 0; }
+    .entidades li:first-child { padding-top: .55rem; }
+    .entidades span { font-size: .9375rem; }
+    .aviso { margin-top: .5rem; padding: .75rem .9rem; font-size: .9375rem; }
+
+    .nosotros { grid-template-columns: 1fr; margin-block: 2rem 1rem; }
+    .nosotros-imagen { height: 7rem; object-position: 50% 42%; }
+    .nosotros-texto { padding: 1rem 1.1rem .5rem; }
+    .nosotros-texto > p { margin-top: .35rem; font-size: .9375rem; }
+    .integrantes { margin-top: .7rem; }
+    .integrantes div { flex-direction: column; gap: 0; padding: .4rem 0; }
+    .integrantes dt { font-size: .9375rem; line-height: 1.3; }
+    .integrantes dd { font-size: .875rem; line-height: 1.3; }
+
+    .cierre { grid-template-columns: 1fr; gap: 1.25rem; margin-bottom: 1.5rem; padding: 1.25rem 1.1rem; }
+    .cierre p { margin-bottom: .8rem; }
+    .cierre .boton { width: 100%; padding-inline: 1rem; }
+
+    /* «Explora» repite el menú, que en celular siempre está a mano arriba. */
+    .pie { padding-block: 1.5rem 1.25rem; }
+    .pie-grupo a { min-height: 2.75rem; }
+    .pie-explora { display: none; }
+    .pie-columnas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+    .pie-marca { gap: .6rem; }
+    .pie-grupo a { overflow-wrap: anywhere; }
+    .pie-credito { flex-direction: column; gap: .15rem; margin-top: 1.25rem; padding-top: 1rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

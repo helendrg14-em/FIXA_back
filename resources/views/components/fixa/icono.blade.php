@@ -24,8 +24,18 @@
         @case('letrero')
             <path d="M12 3v3M12 13v8"/><path d="M18.5 13h-13L2 9.5 5.5 6h13L22 9.5Z"/>
             @break
-        @case('via')
-            <rect x="2" y="6" width="20" height="8" rx="1"/><path d="M17 14v7M7 14v7M17 3v3M7 3v3M10 14 2.3 6.3M14 6l7.7 7.7M8 6l8 8"/>
+        {{-- Calle con un hundimiento: el mismo dibujo de la app (icono_categoria.dart). --}}
+        @case('bache')
+            <path d="m2 18.5 3-8.7c.5-1.5 1.2-2 2-2s1.2.5 1.5 1.4c.5 2.2 1.7 3.6 3.5 3.6s3-1.4 3.5-3.6c.3-.9.7-1.4 1.5-1.4s1.5.5 2 2l3 8.7Z"/>
+            @break
+        @case('camara')
+            <path d="M3 8a2 2 0 0 1 2-2h2.5L9 4h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="3.5"/>
+            @break
+        @case('galeria')
+            <rect x="7" y="3" width="14" height="14" rx="2"/><path d="M3 7v12a2 2 0 0 0 2 2h12M9 14l3-4 2.5 3 1.5-2 3 3"/>
+            @break
+        @case('enviar')
+            <path d="M3 4.5 21 12 3 19.5V14l11-2L3 10Z"/>
             @break
         @case('foco')
             <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/>
