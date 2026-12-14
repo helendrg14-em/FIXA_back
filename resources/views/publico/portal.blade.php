@@ -65,8 +65,8 @@
 <main id="contenido">
     <section class="portada" aria-labelledby="titulo-portada">
         <div class="portada-texto">
-            <h1 id="titulo-portada"><span>Reporta el problema.</span> <span>Sigue el arreglo.</span></h1>
-            <p>Baches, focos apagados y basura acumulada en Santa Cruz de la Sierra. Mandas una foto y el lugar desde tu celular, y con un código ves en qué paso va. No necesitas una cuenta.</p>
+            <h1 id="titulo-portada"><span>Mejoramos</span> <span>Santa Cruz</span> <span class="portada-acento">entre todos</span></h1>
+            <p>Un bache, un foco apagado o basura acumulada: toma una foto, marca el lugar y sigue el avance de tu reclamo con tu propio código, sin crear una cuenta.</p>
             <div class="portada-acciones">
                 <a class="boton boton-principal" href="#descarga"><x-fixa.icono nombre="megafono" /> Reportar un problema</a>
                 <a class="boton boton-contorno" href="#como-funciona">Ver cómo funciona</a>

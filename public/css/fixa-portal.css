@@ -150,7 +150,8 @@ a, button { touch-action: manipulation; }
 .portada-texto > * { pointer-events: auto; }
 .portada h1 { max-width: 12ch; font-size: clamp(2.25rem, 4vw, 3.5rem); font-weight: 800; letter-spacing: -.04em; line-height: .98; }
 .portada h1 span { display: block; }
-.portada h1 span + span { margin-top: .16em; }
+.portada h1 .portada-acento { color: var(--laguna); }
+[data-tema="oscuro"] .portada h1 .portada-acento { color: var(--enlace); }
 .portada-texto p { max-width: 26rem; margin: 1.25rem 0 1.75rem; font-size: 1.0625rem; color: var(--tinta-2); }
 .portada-acciones { display: flex; flex-wrap: wrap; gap: .75rem; max-width: 34rem; }
 
