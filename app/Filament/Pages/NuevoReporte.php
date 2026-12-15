@@ -56,7 +56,11 @@ class NuevoReporte extends Page
 
     public function mount(): void
     {
-        $this->form->fill(['canal' => CanalOrigen::Telefono->value, 'latitud' => -17.7834, 'longitud' => -63.1821]);
+        $this->form->fill([
+            'canal' => CanalOrigen::Telefono->value,
+            'latitud' => config('fixa.mapa.latitud'),
+            'longitud' => config('fixa.mapa.longitud'),
+        ]);
     }
 
     protected function getHeaderActions(): array

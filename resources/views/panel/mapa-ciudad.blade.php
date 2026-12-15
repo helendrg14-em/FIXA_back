@@ -72,8 +72,8 @@
             total: 0,
             colores: @js($colores),
             iniciar(puntos) {
-                this.mapa = L.map(this.$refs.mapa).setView([-17.7834, -63.1821], 13);
-                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                this.mapa = L.map(this.$refs.mapa).setView([@js(config('fixa.mapa.latitud')), @js(config('fixa.mapa.longitud'))], @js(config('fixa.mapa.zoom_ciudad')));
+                L.tileLayer(@js(config('fixa.mapa.tiles')), {
                     maxZoom: 19,
                     attribution: '&copy; OpenStreetMap',
                 }).addTo(this.mapa);
