@@ -239,8 +239,8 @@ a, button { touch-action: manipulation; }
 /* Pantallas de la app. Los colores son los de core/tema.dart y no cambian de noche: la app es siempre clara.
    1em equivale a 10 px de la app; sale del ancho del teléfono (cqw), así se ven igual en cualquier tamaño. */
 .tel {
-    --bosque: #063e2a; --hoja: #006c46; --hoja-viva: #168359; --papel: #edf2ee; --menta: #e5f1e9; --blanco: #fefeff;
-    --app-tinta: #111b2d; --app-tinta-2: #34465d; --app-linea: #c9d5e3;
+    --bosque: #0a3f45; --hoja: #0b5559; --hoja-viva: #178582; --papel: #f1f6f6; --menta: #e6f0ef; --blanco: #fefeff;
+    --app-tinta: #0a2c31; --app-tinta-2: #43605f; --app-linea: #cbdcdb;
     width: 100%; max-width: 11.25rem; container-type: inline-size; border-radius: 1.4rem; background: #10201a; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14);
 }
 .tel-pantalla {
@@ -263,7 +263,7 @@ a, button { touch-action: manipulation; }
 .tel-subtitulo { font-size: 1.4em; font-weight: 800; line-height: 1.15; }
 .tel-ayuda { color: var(--app-tinta-2); font-size: 1.2em; }
 .tel-opcion { display: flex; align-items: center; gap: 1em; padding: 1.2em 1em; border-radius: 1.4em; background: var(--blanco); box-shadow: inset 0 0 0 1px var(--app-linea); }
-.tel-opcion i { display: grid; place-items: center; flex: none; width: 3.6em; height: 3.6em; border-radius: 1em; background: #e8f3ec; color: var(--hoja); }
+.tel-opcion i { display: grid; place-items: center; flex: none; width: 3.6em; height: 3.6em; border-radius: 1em; background: var(--menta); color: var(--hoja); }
 .tel-opcion i .fx-icono { width: 2.1em; height: 2.1em; }
 .tel-opcion b { display: block; font-size: 1.3em; line-height: 1.2; }
 .tel-opcion small { display: block; margin-top: .15em; color: var(--app-tinta-2); font-size: 1.15em; }

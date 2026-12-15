@@ -13,7 +13,7 @@
         x-data="{
             iniciar(puntos) {
                 const mapa = L.map(this.$refs.mapa, { scrollWheelZoom: false }).setView([{{ $principal['lat'] }}, {{ $principal['lng'] }}], 17);
-                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                L.tileLayer(@js(config('fixa.mapa.tiles')), {
                     maxZoom: 19,
                     attribution: '&copy; OpenStreetMap',
                 }).addTo(mapa);

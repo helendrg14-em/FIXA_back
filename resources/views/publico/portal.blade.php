@@ -141,18 +141,12 @@
             <p>Cada categoría llega directo a la unidad municipal que la resuelve.</p>
         </div>
         <dl class="categorias">
-            <div class="categoria" data-cat="bache">
-                <dt><span class="categoria-icono"><x-fixa.icono nombre="bache" /></span> <span class="categoria-nombre">Baches y deterioro vial</span></dt>
-                <dd>Lo atiende la Secretaría Municipal de Obras Públicas.</dd>
-            </div>
-            <div class="categoria" data-cat="alumbrado">
-                <dt><span class="categoria-icono"><x-fixa.icono nombre="foco" /></span> <span class="categoria-nombre">Fallas de alumbrado público</span></dt>
-                <dd>Lo atiende la UOD de Alumbrado Público.</dd>
-            </div>
-            <div class="categoria" data-cat="residuos">
-                <dt><span class="categoria-icono"><x-fixa.icono nombre="basura" /></span> <span class="categoria-nombre">Microbasurales y residuos</span></dt>
-                <dd>Lo atiende EMACRUZ.</dd>
-            </div>
+            @foreach ($categorias as $categoria)
+                <div class="categoria" data-cat="{{ $categoria->codigo->value }}">
+                    <dt><span class="categoria-icono"><x-fixa.icono :nombre="$iconos[$categoria->codigo->value]" /></span> <span class="categoria-nombre">{{ $categoria->nombre }}</span></dt>
+                    <dd>Lo atiende {{ $categoria->unidad->nombre }}.</dd>
+                </div>
+            @endforeach
         </dl>
     </section>
 

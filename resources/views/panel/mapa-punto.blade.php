@@ -13,9 +13,9 @@
         mapa: null,
         pin: null,
         iniciar() {
-            const inicio = [Number(this.lat) || -17.7834, Number(this.lng) || -63.1821];
+            const inicio = [Number(this.lat) || @js(config('fixa.mapa.latitud')), Number(this.lng) || @js(config('fixa.mapa.longitud'))];
             this.mapa = L.map(this.$refs.mapa).setView(inicio, 16);
-            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            L.tileLayer(@js(config('fixa.mapa.tiles')), {
                 maxZoom: 19,
                 attribution: '&copy; OpenStreetMap',
             }).addTo(this.mapa);

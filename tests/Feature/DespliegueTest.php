@@ -6,10 +6,20 @@ use App\Providers\AppServiceProvider;
 use App\Providers\Filament\AdminPanelProvider;
 use Filament\Panel;
 use Illuminate\Support\Facades\Mail;
+use Tests\Concerns\EsquemaDePrueba;
 use Tests\TestCase;
 
 class DespliegueTest extends TestCase
 {
+    use EsquemaDePrueba;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // El portal lee las categorías de la base de datos.
+        $this->crearEsquema();
+    }
+
     public function test_detras_del_proxy_laravel_detecta_https(): void
     {
         $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.1'])

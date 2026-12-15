@@ -2,6 +2,9 @@
      features/reportar). Si la app cambia, se cambia aquí. Son ilustración: el paso se explica debajo. --}}
 @php
     $pasoApp = ['categoria' => 1, 'foto' => 2, 'detalle' => 3][$pantalla] ?? null;
+    // El ejemplo usa la primera categoría, con el nombre y la unidad que tiene en la base de datos.
+    $ejemplo = $categorias->first();
+    $iconoEjemplo = $ejemplo ? $iconos[$ejemplo->codigo->value] : 'bache';
 @endphp
 <div class="tel" aria-hidden="true">
     <div class="tel-pantalla">
@@ -16,10 +19,10 @@
                 @case('categoria')
                     <p class="tel-titulo">¿Qué problema hay?</p>
                     <p class="tel-ayuda">Elige una categoría.</p>
-                    @foreach ([['bache', 'Bache o calle dañada', 'Obras Públicas'], ['foco', 'Foco o poste sin luz', 'Alumbrado Público'], ['basura', 'Basura acumulada', 'EMACRUZ']] as $i => [$icono, $texto, $unidad])
+                    @foreach ($categorias as $i => $categoria)
                         <div @class(['tel-opcion', 'elegida' => $i === 0])>
-                            <i><x-fixa.icono :nombre="$icono" /></i>
-                            <p><b>{{ $texto }}</b><small>{{ $unidad }}</small></p>
+                            <i><x-fixa.icono :nombre="$iconos[$categoria->codigo->value]" /></i>
+                            <p><b>{{ $categoria->nombre }}</b><small>{{ $categoria->unidad->nombre }}</small></p>
                             <span class="tel-marca"></span>
                         </div>
                     @endforeach
@@ -50,14 +53,14 @@
                     <p class="tel-escrito">Bache profundo en el carril derecho. Los vehículos deben desviarse para pasar.</p>
                     <p class="tel-ayuda">Describe qué ocurre y cómo afecta el paso.</p>
                     <div class="tel-tarjeta">
-                        <p class="tel-resumen"><x-fixa.icono nombre="bache" /><b>Bache o calle dañada</b></p>
+                        <p class="tel-resumen"><x-fixa.icono :nombre="$iconoEjemplo" /><b>{{ $ejemplo?->nombre }}</b></p>
                         <p class="tel-ayuda">Av. Virgen de Cotoca</p>
-                        <p class="tel-unidad">Unidad: Obras Públicas</p>
+                        <p class="tel-unidad">Unidad: {{ $ejemplo?->unidad->nombre }}</p>
                     </div>
                     @break
                 @case('seguimiento')
                     <p class="tel-titulo">Seguimiento del reporte</p>
-                    <p class="tel-resumen"><x-fixa.icono nombre="bache" /><b>Bache o calle dañada</b></p>
+                    <p class="tel-resumen"><x-fixa.icono :nombre="$iconoEjemplo" /><b>{{ $ejemplo?->nombre }}</b></p>
                     <div class="tel-tarjeta tel-estado">
                         <p><small>Estado actual</small><small class="tel-unidad">Etapa 4 de 4</small></p>
                         <p class="tel-subtitulo">Cerrado</p>
@@ -68,7 +71,7 @@
                             <li>{{ $estado }}</li>
                         @endforeach
                     </ol>
-                    <p class="tel-fila"><span>Lo atiende</span><b>Obras Públicas</b></p>
+                    <p class="tel-fila"><span>Lo atiende</span><b>{{ $ejemplo?->unidad->nombre }}</b></p>
                     <div class="tel-conforme"><p>El supervisor cerró el caso con foto del trabajo. ¿Quedó bien?</p><span>Sí, quedó bien</span></div>
                     @break
             @endswitch
